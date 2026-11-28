@@ -10,6 +10,8 @@ public final class GboardAiWritingToolsSettings {
             "pref_ai_writing_tools_all_keyboards_enabled";
     public static final String PREF_KEY_BACKEND_TYPE =
             "pref_ai_writing_tools_backend_type";
+    public static final String PREF_KEY_AUTO_FALLBACK_TO_SERVER =
+            "pref_ai_writing_tools_auto_fallback_to_server";
     public static final String BACKEND_GBOARD_SERVER = "GBOARD_SERVER";
     public static final String BACKEND_PRIVATE_INFERENCE_AICORE =
             "PRIVATE_INFERENCE_AICORE";
@@ -18,6 +20,7 @@ public final class GboardAiWritingToolsSettings {
     public static final boolean DEFAULT_ENABLED = true;
     public static final boolean DEFAULT_ALL_KEYBOARDS = true;
     public static final String DEFAULT_BACKEND_TYPE = BACKEND_PRIVATE_INFERENCE_AICORE;
+    public static final boolean DEFAULT_AUTO_FALLBACK_TO_SERVER = true;
 
     private GboardAiWritingToolsSettings() {
     }
@@ -59,6 +62,12 @@ public final class GboardAiWritingToolsSettings {
             }
             editor.putString(PREF_KEY_BACKEND_TYPE, DEFAULT_BACKEND_TYPE);
         }
+        if (!preferences.contains(PREF_KEY_AUTO_FALLBACK_TO_SERVER)) {
+            if (editor == null) {
+                editor = preferences.edit();
+            }
+            editor.putBoolean(PREF_KEY_AUTO_FALLBACK_TO_SERVER, DEFAULT_AUTO_FALLBACK_TO_SERVER);
+        }
         if (editor != null) {
             editor.apply();
         }
@@ -95,6 +104,18 @@ public final class GboardAiWritingToolsSettings {
                     preferences.getString(PREF_KEY_BACKEND_TYPE, DEFAULT_BACKEND_TYPE));
         } catch (ClassCastException ignored) {
             return DEFAULT_BACKEND_TYPE;
+        }
+    }
+
+    public static boolean readAutoFallbackToServer(SharedPreferences preferences) {
+        if (preferences == null) {
+            return DEFAULT_AUTO_FALLBACK_TO_SERVER;
+        }
+        try {
+            return preferences.getBoolean(
+                    PREF_KEY_AUTO_FALLBACK_TO_SERVER, DEFAULT_AUTO_FALLBACK_TO_SERVER);
+        } catch (ClassCastException ignored) {
+            return DEFAULT_AUTO_FALLBACK_TO_SERVER;
         }
     }
 
@@ -138,6 +159,20 @@ public final class GboardAiWritingToolsSettings {
         }
     }
 
+    public static boolean writeAutoFallbackToServer(SharedPreferences preferences,
+            boolean enabled) {
+        if (preferences == null) {
+            return false;
+        }
+        try {
+            return preferences.edit()
+                    .putBoolean(PREF_KEY_AUTO_FALLBACK_TO_SERVER, enabled)
+                    .commit();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public static String sanitizeBackendType(String backendType) {
         if (BACKEND_PRIVATE_INFERENCE_AICORE.equals(backendType)
                 || BACKEND_PRIVATE_INFERENCE_ASTREA.equals(backendType)) {
@@ -152,23 +187,33 @@ public final class GboardAiWritingToolsSettings {
         return new Snapshot(
                 readEnabled(preferences),
                 readAllKeyboardsEnabled(preferences),
-                readBackendType(preferences));
+                readBackendType(preferences),
+                readAutoFallbackToServer(preferences));
     }
 
     public static final class Snapshot {
         public final boolean featureEnabled;
         public final boolean allKeyboardsEnabled;
         public final String backendType;
+        public final boolean autoFallbackToServer;
 
         public Snapshot(boolean featureEnabled, boolean allKeyboardsEnabled) {
-            this(featureEnabled, allKeyboardsEnabled, DEFAULT_BACKEND_TYPE);
+            this(featureEnabled, allKeyboardsEnabled, DEFAULT_BACKEND_TYPE,
+                    DEFAULT_AUTO_FALLBACK_TO_SERVER);
         }
 
         public Snapshot(boolean featureEnabled, boolean allKeyboardsEnabled,
                 String backendType) {
+            this(featureEnabled, allKeyboardsEnabled, backendType,
+                    DEFAULT_AUTO_FALLBACK_TO_SERVER);
+        }
+
+        public Snapshot(boolean featureEnabled, boolean allKeyboardsEnabled,
+                String backendType, boolean autoFallbackToServer) {
             this.featureEnabled = featureEnabled;
             this.allKeyboardsEnabled = featureEnabled && allKeyboardsEnabled;
             this.backendType = backendType;
+            this.autoFallbackToServer = autoFallbackToServer;
         }
     }
 }

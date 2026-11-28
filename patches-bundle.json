@@ -1,8 +1,7 @@
 {
-  "created_at": "2026-11-13T15:05:00",
-  "description": "### 🚀 Gboard 18.5.4 (v4.3.0) Release\n\n* **Upstream Sync & Enhancements**: Fully synchronized with upstream v4.3.0 (Frosted Glass FAQ & nav-bar rendering fixes, select-all editing shortcuts, high-performance settings search engine, spacebar custom logo images, language model controls, keypress haptics).\n* **Custom Font & Modern Emoji**: Registered full-text search indexing for custom fonts (Chinese, English & Pinyin keywords); added one-tap 'Reset to Default Font' action; dynamic active font filename and file size summary display.\n* **Absolute Privacy Hardening**: Strictly stripped LAN FTP Server, Web Clipboard, and QuickJS network execution to eliminate any local network information leak risks.\n\n### 🚀 版本發布 (v4.3.0)\n\n* **上游特性全量同步**：完整同步上游 v4.3.0 最新特性（磨砂玻璃 FAQ 與導覽列延伸透明度修復、全選快捷編輯手勢、設定全文快速搜尋、空白鍵自訂圖片與彩色圖示、語言模型與按鍵震動強度等）。\n* **自訂字型與現代 Emoji 增強**：全面接入設定全文搜尋引擎（支援字體、emoji、豆腐塊等中英關鍵字檢索）；新增「一鍵恢復系統預設字型」捷徑；設定摘要即時感知當前字型檔名與檔案大小。\n* **極致隱私安全加固**：徹底剝離局域網 FTP、網頁剪貼簿及 QuickJS 外部網路腳本，維持零網路通訊純淨離線輸入。",
-  "download_url": "https://github.com/Aa-creat/Gboard-patches/releases/download/v4.3.0/patches-4.3.0.mpp",
+  "created_at": "2026-11-28T15:00:00",
+  "description": "### 🚀 Gboard 18.5.4 (v4.5.0) Release\n\n* **Upstream Sync (v4.4.0 & v4.5.0)**: Added 11 more settings languages (13 total), Forward Delete & 9 more Toolbar Editing Buttons, Clipboard Select All in edit mode, Gboard personal data Backup & Restore, custom package names, percentage G logo sizing, Rambler Auto Stop, long-press shortcut placement, and Frosted Glass redraw fixes.\n* **Custom Font & Modern Emoji**: Preserved full bytecode patching, runtime typeface replacement, and settings integration.\n* **PixelBoard Enhancements**: Added AI Writing Tools local-to-cloud fallback/pipeline status and Rambler screen-rotation grace period.\n* **Absolute Privacy Hardening**: Strictly stripped LAN FTP Server, Web Clipboard (including image transfer), and QuickJS network execution for 100% offline security.\n\n### 🚀 版本發布 (v4.5.0)\n\n* **上游特性同步 (v4.4.0 & v4.5.0)**：新增 11 種設定介面語言（共 13 種）、向前刪除與 9 個工具列編輯按鈕、剪貼簿編輯全選、Gboard 個人資料備份還原、自訂套件名稱、百分比 G Logo 大小、Rambler 自動停止、長按快捷位置與磨砂玻璃重繪修復。\n* **自訂字型與現代 Emoji**：完整保留字節碼補丁、執行期字型替換與設定整合。\n* **PixelBoard 改進**：新增 AI 寫作工具本地失敗回退雲端機制與狀態提示，以及 Rambler 螢幕旋轉寬限期。\n* **極致隱私安全加固**：徹底剝離局域網 FTP、網頁剪貼簿（含圖片傳輸）及 QuickJS 外部網路腳本，維持零網路通訊純淨離線輸入。",
+  "download_url": "https://github.com/Aa-creat/Gboard-patches/releases/download/v4.5.0/patches-4.5.0.mpp",
   "signature_download_url": "",
-  "version": "4.3.0"
+  "version": "4.5.0"
 }
-

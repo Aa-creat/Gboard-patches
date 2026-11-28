@@ -32,6 +32,16 @@ public final class GboardAiWritingToolsSettingsFeature
     private final String backendTypeDialogTitle;
     private final String[] backendTypeValues;
     private final String sectionBehavior;
+    private final String autoFallbackTitle;
+    private final String autoFallbackSummary;
+    private final String aiCoreReadyTitle;
+    private final String aiCoreReadySummary;
+    private final String aiCoreFallbackTitle;
+    private final String aiCoreFallbackSummary;
+    private final String aiCoreMissingTitle;
+    private final String aiCoreMissingSummary;
+    private final String switchToServerTitle;
+    private final String switchToServerSummary;
 
     public GboardAiWritingToolsSettingsFeature(Context context) {
         headerBadge = GboardSettingsText.get(context, R.string.gboard_patches_header_badge);
@@ -66,6 +76,26 @@ public final class GboardAiWritingToolsSettingsFeature
         };
         sectionBehavior = GboardSettingsText.get(context,
                 R.string.gboard_patches_ai_writing_tools_section_behavior);
+        autoFallbackTitle = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_auto_fallback_title);
+        autoFallbackSummary = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_auto_fallback_summary);
+        aiCoreReadyTitle = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_aicore_ready_title);
+        aiCoreReadySummary = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_aicore_ready_summary);
+        aiCoreFallbackTitle = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_aicore_fallback_title);
+        aiCoreFallbackSummary = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_aicore_fallback_summary);
+        aiCoreMissingTitle = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_aicore_missing_title);
+        aiCoreMissingSummary = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_aicore_missing_summary);
+        switchToServerTitle = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_switch_to_server_title);
+        switchToServerSummary = GboardSettingsText.get(context,
+                R.string.gboard_patches_ai_writing_tools_switch_to_server_summary);
     }
 
     @Override
@@ -101,6 +131,34 @@ public final class GboardAiWritingToolsSettingsFeature
             boolean allKeyboardsEnabled =
                     GboardAiWritingToolsSettings.readAllKeyboardsEnabled(preferences);
             String backendType = GboardAiWritingToolsSettings.readBackendType(preferences);
+            boolean autoFallback =
+                    GboardAiWritingToolsSettings.readAutoFallbackToServer(preferences);
+            boolean aiCoreAvailable =
+                    GboardAiWritingToolsRuntime.isAiCoreAvailable(host.getContext());
+            boolean usingAiCore =
+                    GboardAiWritingToolsSettings.BACKEND_PRIVATE_INFERENCE_AICORE
+                            .equals(backendType);
+
+            List<GboardPatchesSettingsContract.StatusBlock> statusBlocks =
+                    new ArrayList<GboardPatchesSettingsContract.StatusBlock>();
+            if (enabled && usingAiCore) {
+                if (aiCoreAvailable) {
+                    statusBlocks.add(new GboardPatchesSettingsContract.StatusBlock(
+                            aiCoreReadyTitle,
+                            aiCoreReadySummary,
+                            GboardPatchesSettingsContract.StatusTone.INFO));
+                } else if (autoFallback) {
+                    statusBlocks.add(new GboardPatchesSettingsContract.StatusBlock(
+                            aiCoreFallbackTitle,
+                            aiCoreFallbackSummary,
+                            GboardPatchesSettingsContract.StatusTone.WARNING));
+                } else {
+                    statusBlocks.add(new GboardPatchesSettingsContract.StatusBlock(
+                            aiCoreMissingTitle,
+                            aiCoreMissingSummary,
+                            GboardPatchesSettingsContract.StatusTone.WARNING));
+                }
+            }
 
             List<GboardPatchesSettingsContract.Row> behaviorRows =
                     new ArrayList<GboardPatchesSettingsContract.Row>();
@@ -126,13 +184,36 @@ public final class GboardAiWritingToolsSettingsFeature
                     backendType,
                     enabled,
                     () -> showBackendTypeDialog(host, preferences, backendType)));
+            behaviorRows.add(new GboardPatchesSettingsContract.ToggleRow(
+                    autoFallbackTitle,
+                    autoFallbackSummary,
+                    enabled && usingAiCore,
+                    autoFallback,
+                    value -> {
+                        if (GboardAiWritingToolsSettings.writeAutoFallbackToServer(
+                                preferences, value)) {
+                            GboardPatchesSettingsContract.refresh(host);
+                        }
+                    }));
+            if (enabled && usingAiCore && !aiCoreAvailable) {
+                behaviorRows.add(new GboardPatchesSettingsContract.ActionRow(
+                        switchToServerTitle,
+                        switchToServerSummary,
+                        true,
+                        () -> {
+                            GboardAiWritingToolsSettings.writeBackendType(
+                                    preferences,
+                                    GboardAiWritingToolsSettings.BACKEND_GBOARD_SERVER);
+                            GboardPatchesSettingsContract.refresh(host);
+                        }));
+            }
 
             return new GboardPatchesSettingsContract.Screen(
                     entryTitle,
                     headerBadge,
                     entryTitle,
                     headerSummary,
-                    Collections.emptyList(),
+                    statusBlocks,
                     Collections.singletonList(new GboardPatchesSettingsContract.Section(
                             sectionBehavior,
                             behaviorRows)),

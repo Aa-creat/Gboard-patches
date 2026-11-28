@@ -35,11 +35,15 @@ public final class GboardAiWritingToolsSettingsFeatureTest {
                 findToggleRow(screen.getRows(), "Support All Keyboards");
         GboardPatchesSettingsContract.SelectorRow backendRow =
                 findSelectorRow(screen.getRows(), "Backend type");
+        GboardPatchesSettingsContract.ToggleRow autoFallbackRow =
+                findToggleRow(screen.getRows(), "Auto-fallback to Gboard Server");
 
         Assert.assertNotNull(enabledRow);
         Assert.assertNotNull(allKeyboardsRow);
         Assert.assertNotNull(backendRow);
-        Assert.assertEquals(3, screen.getRows().size());
+        Assert.assertNotNull(autoFallbackRow);
+        Assert.assertEquals(5, screen.getRows().size());
+        Assert.assertEquals(1, screen.getStatusBlocks().size());
         Assert.assertEquals(
                 "Force-show Corrections & suggestions > Writing tools > Show writing tools icon "
                         + "in suggestion strip while typing. Force-stop and restart Gboard for "
@@ -57,7 +61,9 @@ public final class GboardAiWritingToolsSettingsFeatureTest {
         Assert.assertTrue(allKeyboardsRow.isChecked());
         Assert.assertTrue(allKeyboardsRow.isEnabled());
         Assert.assertTrue(backendRow.isEnabled());
-        Assert.assertEquals("GBOARD_SERVER", backendRow.getCurrentValue());
+        Assert.assertTrue(autoFallbackRow.isChecked());
+        Assert.assertTrue(autoFallbackRow.isEnabled());
+        Assert.assertEquals("PRIVATE_INFERENCE_AICORE", backendRow.getCurrentValue());
     }
 
     @Test
@@ -116,12 +122,40 @@ public final class GboardAiWritingToolsSettingsFeatureTest {
                         "PRIVATE_INFERENCE_ASTREA"
                 },
                 host.choiceValues);
-        Assert.assertEquals("GBOARD_SERVER", host.choiceCurrentValue);
+        Assert.assertEquals("PRIVATE_INFERENCE_AICORE", host.choiceCurrentValue);
         host.choiceConsumer.accept("PRIVATE_INFERENCE_ASTREA");
         Assert.assertEquals(
                 "PRIVATE_INFERENCE_ASTREA",
                 GboardAiWritingToolsSettings.readBackendType(preferences));
         Assert.assertEquals(1, host.refreshCount);
+    }
+
+    @Test
+    public void aiCoreUnavailableFallsBackToGboardServerWhenAutoFallbackEnabled() {
+        GboardAiWritingToolsRuntime.setAiCoreAvailableForTests(Boolean.FALSE);
+        try {
+            GboardAiWritingToolsSettings.Snapshot fallbackOn =
+                    new GboardAiWritingToolsSettings.Snapshot(
+                            true,
+                            true,
+                            GboardAiWritingToolsSettings.BACKEND_PRIVATE_INFERENCE_AICORE,
+                            true);
+            Assert.assertEquals(
+                    GboardAiWritingToolsSettings.BACKEND_GBOARD_SERVER,
+                    GboardAiWritingToolsRuntime.resolveEffectiveBackendType(null, fallbackOn));
+
+            GboardAiWritingToolsSettings.Snapshot fallbackOff =
+                    new GboardAiWritingToolsSettings.Snapshot(
+                            true,
+                            true,
+                            GboardAiWritingToolsSettings.BACKEND_PRIVATE_INFERENCE_AICORE,
+                            false);
+            Assert.assertEquals(
+                    GboardAiWritingToolsSettings.BACKEND_PRIVATE_INFERENCE_AICORE,
+                    GboardAiWritingToolsRuntime.resolveEffectiveBackendType(null, fallbackOff));
+        } finally {
+            GboardAiWritingToolsRuntime.setAiCoreAvailableForTests(null);
+        }
     }
 
     private static GboardPatchesSettingsContract.ToggleRow findToggleRow(

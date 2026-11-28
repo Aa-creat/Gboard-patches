@@ -1,6 +1,7 @@
 package dev.jason.gboardpatches.extension.writingtools;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.util.Log;
 
 import java.lang.reflect.Field;
@@ -48,6 +49,8 @@ public final class GboardAiWritingToolsRuntime {
 
     private static final String TAG = "GboardPatches";
     private static final String LOG_PREFIX = "[gboard-writing-tools-18.0.3] ";
+    static final String AICORE_PACKAGE_NAME = "com.google.android.aicore";
+    private static volatile Boolean aiCoreAvailableOverrideForTests;
     private static final String[] FORCED_SIGNAL_TARGET_SPECS = new String[]{
             "gvu#a",
             "lvi#b",
@@ -81,10 +84,19 @@ public final class GboardAiWritingToolsRuntime {
             }
             GboardAiWritingToolsSettings.Snapshot settings =
                     GboardAiWritingToolsSettings.snapshot(context);
+            String effectiveBackend = resolveEffectiveBackendType(context, settings);
+            GboardAiWritingToolsSettings.Snapshot effectiveSettings =
+                    effectiveBackend.equals(settings.backendType)
+                            ? settings
+                            : new GboardAiWritingToolsSettings.Snapshot(
+                                    settings.featureEnabled,
+                                    settings.allKeyboardsEnabled,
+                                    effectiveBackend,
+                                    settings.autoFallbackToServer);
             Object enforced = computeOverrideValue(
                     flagName,
                     originalResult,
-                    settings,
+                    effectiveSettings,
                     null);
             if (enforced != originalResult) {
                 logLimited(FLAG_LOG_COUNT,
@@ -93,7 +105,7 @@ public final class GboardAiWritingToolsRuntime {
                                 + ", enforced=" + describe(enforced)
                                 + ", featureEnabled=" + settings.featureEnabled
                                 + ", allKeyboards=" + settings.allKeyboardsEnabled
-                                + ", backendType=" + settings.backendType);
+                                + ", backendType=" + effectiveBackend);
             }
             return enforced;
         } catch (Throwable throwable) {
@@ -181,6 +193,44 @@ public final class GboardAiWritingToolsRuntime {
         return FLAG_WRITING_HELPER_MODEL_VERSION.equals(flagName)
                 || FLAG_WRITING_HELPER_VOICE_MODEL_VERSION.equals(flagName)
                 || FLAG_WRITING_HELPER_TEXT_STYLIZATION_MODEL_VERSION.equals(flagName);
+    }
+
+    public static boolean isAiCoreAvailable(Context context) {
+        Boolean override = aiCoreAvailableOverrideForTests;
+        if (override != null) {
+            return override.booleanValue();
+        }
+        if (context == null) {
+            return false;
+        }
+        try {
+            PackageManager pm = context.getPackageManager();
+            if (pm == null) {
+                return false;
+            }
+            pm.getPackageInfo(AICORE_PACKAGE_NAME, 0);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static String resolveEffectiveBackendType(
+            Context context, GboardAiWritingToolsSettings.Snapshot settings) {
+        if (settings == null) {
+            return GboardAiWritingToolsSettings.DEFAULT_BACKEND_TYPE;
+        }
+        if (GboardAiWritingToolsSettings.BACKEND_PRIVATE_INFERENCE_AICORE.equals(
+                settings.backendType)
+                && settings.autoFallbackToServer
+                && !isAiCoreAvailable(context)) {
+            return GboardAiWritingToolsSettings.BACKEND_GBOARD_SERVER;
+        }
+        return settings.backendType;
+    }
+
+    static void setAiCoreAvailableForTests(Boolean available) {
+        aiCoreAvailableOverrideForTests = available;
     }
 
     static BackendDecision backendDecision(String backendType) {
