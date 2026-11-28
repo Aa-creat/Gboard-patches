@@ -64,6 +64,15 @@
    .\gradlew test --continue
    .\gradlew assemble
    ```
+5. **Release 与 Tag 发布规范**：
+   * Morphe 客户端依赖 GitHub Release 产物进行实机测试，**每次同步或功能修改后都必须发布 Release**。
+   * **严禁打比上游超前的 Tag**：版本号严格跟随 `upstream` 当前最高正式版 Tag（如上游为 `v4.5.0`，本 Fork 亦使用 `v4.5.0`，禁止自行递增为 `v4.5.1` / `v4.6.0`）。
+   * **同版本重发复用原 Tag**：若当前版本发现问题需修复重发，直接将原 Tag 强制指向最新 `main` 提交并强推以重新触发 Release 工作流：
+     ```powershell
+     git push origin main
+     git tag -f v4.5.0
+     git push -f origin v4.5.0
+     ```
 
 ---
 
