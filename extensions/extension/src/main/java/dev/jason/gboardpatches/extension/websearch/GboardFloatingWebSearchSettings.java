@@ -30,7 +30,7 @@ public final class GboardFloatingWebSearchSettings {
     public static final boolean DEFAULT_ENABLED = true;
     public static final String DEFAULT_START_PAGE_MODE = START_PAGE_GOOGLE;
     public static final String DEFAULT_CUSTOM_START_PAGE_URL = GOOGLE_URL;
-    public static final int DEFAULT_INITIAL_HEIGHT_PERCENT = 100;
+    public static final int DEFAULT_INITIAL_HEIGHT_PERCENT = 50;
     public static final String DEFAULT_BROWSER_PROVIDER = BROWSER_SYSTEM_DEFAULT;
     public static final int[] ALLOWED_HEIGHT_PERCENTAGES = {100, 90, 80, 70, 60, 50};
 

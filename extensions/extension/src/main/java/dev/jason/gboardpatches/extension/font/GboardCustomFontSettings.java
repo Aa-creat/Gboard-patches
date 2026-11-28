@@ -65,7 +65,7 @@ public final class GboardCustomFontSettings {
 
     public static boolean readEnabled(Context context) {
         SharedPreferences prefs = preferences(context);
-        return prefs.getBoolean(KEY_ENABLED, false);
+        return prefs.getBoolean(KEY_ENABLED, true);
     }
 
     public static void writeEnabled(Context context, boolean enabled) {
@@ -228,7 +228,7 @@ public final class GboardCustomFontSettings {
             temp.delete();
         }
         preferences(context).edit()
-                .remove(KEY_ENABLED)
+                .putBoolean(KEY_ENABLED, false)
                 .remove(KEY_MODE)
                 .remove(KEY_EMOJI_FILENAME)
                 .remove(KEY_TEXT_FILENAME)

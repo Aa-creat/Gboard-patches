@@ -137,3 +137,6 @@ local.properties
 # Local Python caches
 __pycache__/
 *.py[cod]
+
+# Personal settings backup files
+gboard-patches-backup_*.json

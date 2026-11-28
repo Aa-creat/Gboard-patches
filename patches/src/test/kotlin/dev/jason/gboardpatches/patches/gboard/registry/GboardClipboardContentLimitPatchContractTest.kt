@@ -49,7 +49,7 @@ class GboardClipboardContentLimitPatchContractTest {
         assertTrue(policy.contains("text_clip_item_char_limit"))
         assertTrue(runtime.contains("stockResult instanceof Long"))
         assertTrue(settings.contains("gboard_clipboard_content_limit"))
-        assertTrue(settings.contains("DEFAULT_MAX_CHARACTERS = 20_000"))
+        assertTrue(settings.contains("DEFAULT_MAX_CHARACTERS = 100_000"))
     }
 
     private fun read(relative: String): String =

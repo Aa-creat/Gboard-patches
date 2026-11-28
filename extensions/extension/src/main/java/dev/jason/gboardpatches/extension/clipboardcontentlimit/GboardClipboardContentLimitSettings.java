@@ -7,7 +7,7 @@ public final class GboardClipboardContentLimitSettings {
     public static final String PREF_FILE = "gboard_clipboard_content_limit";
     public static final String PREF_KEY_MAX_CHARACTERS =
             "pref_clipboard_text_char_limit";
-    public static final int DEFAULT_MAX_CHARACTERS = 20_000;
+    public static final int DEFAULT_MAX_CHARACTERS = 100_000;
 
     private GboardClipboardContentLimitSettings() {
     }

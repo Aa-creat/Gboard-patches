@@ -17,7 +17,7 @@ public final class GboardAiWritingToolsSettings {
             "PRIVATE_INFERENCE_ASTREA";
     public static final boolean DEFAULT_ENABLED = true;
     public static final boolean DEFAULT_ALL_KEYBOARDS = true;
-    public static final String DEFAULT_BACKEND_TYPE = BACKEND_GBOARD_SERVER;
+    public static final String DEFAULT_BACKEND_TYPE = BACKEND_PRIVATE_INFERENCE_AICORE;
 
     private GboardAiWritingToolsSettings() {
     }

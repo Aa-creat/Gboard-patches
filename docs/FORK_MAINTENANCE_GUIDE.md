@@ -1,140 +1,74 @@
-# Gboard-patches Fork 维护与长期演进指南 (FORK_MAINTENANCE_GUIDE)
+# Gboard-patches Fork 维护指南
 
-> **适用对象**：后续接手此项目的任何 AI Agent、自动化工作流或人类维护者。
-> **核心原则**：保持与母仓库（Upstream）同步演进；恪守**绝对隐私安全（零网络泄露）**；长期维护并强化**自定义字体与 Emoji 回退**等自有特色功能。
+> **适用对象**：接手本仓库的 AI Agent 或人类维护者。
+> **核心原则**：紧跟母仓库 (`jasonwu1994/Gboard-patches`) 演进；严守**零网络服务/纯离线**隐私红线；保留并维护 **Custom Font & Modern Emoji** 自有功能。
 
 ---
 
-## 1. 仓库定位与架构差异矩阵 (Architecture Delta)
+## 1. 仓库定位与隐私红线
 
-* **母仓库（Upstream）**：`https://github.com/jasonwu1994/Gboard-patches` (由 Jason Wu 维护)
-* **本 Fork 仓库**：以母仓库为主干，专为**高隐私安全性**与**个性化输入体验**量身定制的纯净版 Morphe Patch。
+本仓库 (`Aa-creat/Gboard-patches`) 以 `upstream` (`jasonwu1994/Gboard-patches`) 为主干，剔除所有网络监听与外部脚本执行能力，仅保留纯离线增强与自有字体功能：
 
-### 核心特性对比表
-
-| 功能模块 | 母仓库 (Upstream) | 本 Fork 仓库 (Aa-creat) | 说明与安全考量 |
+| 模块 | 上游 (`upstream`) | 本 Fork | 维护要求 |
 | :--- | :---: | :---: | :--- |
-| **Gboard 版本支持** | 18.5.4 (及后续版本) | 18.5.4 (完全同步) | 紧跟母仓库官方目标绑定与字节码适配 |
-| **Web Clipboard (网页剪贴板)** | 包含 (本地 HTTP 服务) | ❌ **彻底移除** | 消除开辟本地 Web 服务被局域网嗅探剪贴板的风险 |
-| **LAN FTP Server (局域网 FTP)** | 包含 (Apache MINA/FTP) | ❌ **彻底移除** | 消除输入法后台监听端口及全盘文件读写风险 |
-| **QuickJS 本地网络脚本** | 包含 (`.so` 及 HTTP 请求) | ❌ **彻底移除** | 顶排快捷栏仅保留纯本地文本短语输入，不执行外部代码 |
-| **Custom Font & Modern Emoji** | 无 | ✨ **核心自有功能** | 应用内切换字体、全局/仅Emoji模式、解决按键与Emoji豆腐块 |
-| **网络与后台服务权限** | 包含网络/前台服务 | 🔒 **极简化/纯离线** | 不向 Manifest 注入多余的常驻后台传输服务与网络监听服务 |
+| **Web Clipboard / LAN FTP** | 包含 HTTP / FTP 服务 | ❌ 移除 | 禁止引入 `org.apache.ftpserver`、`org.apache.mina`、NanoHTTPD、Netty 等网络库 |
+| **QuickJS 网络脚本** | 包含 `.so` 与网络请求 | ❌ 移除 | 禁止 `libgboardpatches_quickjs.so`；Top Row Swipe 仅保留纯文本动作 (`PlainTextAction`) |
+| **敏感 Manifest 组件** | 声明后台传输服务 | ❌ 移除 | 禁止声明 `LanFtpService`、`LanFtpTileService`、`ClipboardSyncService`、`WebClipboardTileService` |
+| **Custom Font & Modern Emoji** | 无 | ✨ 自有 | 保留字节码补丁、运行时加载与设置入口 |
 
 ---
 
-## 2. 隐私安全红线 (Privacy & Security Baseline)
+## 2. 自有功能与默认配置
 
-后续在合并或更新任何母仓库提交时，**必须无条件遵守以下安全红线**：
+### Custom Font & Modern Emoji
+解决定制系统 Emoji 缺失/豆腐块问题，支持动态导入 `.ttf` / `.otf` 与预置字体。
+* **补丁**：`patches/.../features/font/GboardCustomFontPatch.kt`、`GboardCustomFontFeatureMarkerPatch.kt`
+* **运行时与设置**：`GboardCustomFontRuntime.java`、`GboardCustomFontSettings.java`、`GboardCustomFontSettingsFeature.java`
+* **挂载点**：`GboardPatchRegistry.kt`、`RuntimeAbi.kt` (`CUSTOM_FONT_RUNTIME_*`)、`GboardKeyboardLayoutSettingsGroupFeature.java`、`GboardFlagStoreColdStartInitializer.java`
 
-1. **严禁引入任何网络通信服务库**：
-   - 严禁引入 Apache FTPServer、Apache MINA、NanoHTTPD、Netty 等网络服务框架。
-   - 严禁引入含有网络请求能力的脚本引擎（如带网络扩展的 QuickJS 原生库 `libgboardpatches_quickjs.so`）。
-2. **严禁在 AndroidManifest.xml 中暴露数据传输组件**：
-   - 不得声明 `LanFtpService`、`LanFtpTileService`、`ClipboardSyncService`、`WebClipboardTileService`。
-   - 不得为剪贴板监听器添加未经隔离的网络端口转发。
-3. **功能离线化准则**：
-   - 顶排滑动栏（Top Row Swipe）：允许用户自定义常用短语与符号，但按压 Action 必须限制为纯文本提交（`PlainTextAction`），杜绝 JS 脚本执行与网络请求。
+### 定制默认设置（对齐个人备份）
+首次安装/无配置时的默认值已按个人备份固化在 `extensions/.../extension/` 各 `*Settings.java` 中：
+* **核心功能**：自定义字体默认开启（`emoji_only`）；语言模型默认启用 `pixel_20261027`；设置界面语言默认 `zh-Hant`；启用工具栏数量控制（6 项）、空格键光标触控板、蓝牙麦克风覆盖、高级语音繁中标点、手动隐身模式、英文长按快捷/上滑大写、拉丁地球键忽略间隔 `100ms`；悬浮网页搜索默认高度 `50%`。
+* **剪贴板与 OCR**：剪贴板 3 列显示、关闭倒计时与序号、保留上限 `100` 条、自定义保留时长 `1440` 分钟（24h）、单条字数上限 `100,000`；OCR 默认引擎 `chinese`。
+* **AI 写作工具**：默认后端 `PRIVATE_INFERENCE_AICORE`。
 
----
-
-## 3. 自有核心功能清单 (Custom Features Inventory)
-
-### ✨ Custom Font & Modern Emoji（自定义字体与新版 Emoji）
-
-#### 业务价值
-解决各品牌定制系统（MIUI、OriginOS、ColorOS、EMUI 等）系统字体 Emoji 缺失、黑白豆腐块（tofu）问题，允许用户在 Gboard Patches 设置中动态导入并应用 `.ttf` / `.otf` 字体（如 AppleColorEmoji、NotoColorEmoji 等），或在打包时预置字体。
-
-#### 代码拓扑与关键组件
-* **字节码补丁 (Bytecode Patches)**:
-  - `patches/.../features/font/GboardCustomFontPatch.kt`:
-    - 拦截 `AutoCenterScaleTextView` 的 `setTypeface` 与 `onDraw`。
-    - 拦截 `SoftKeyboardView.onAttachedToWindow`，初始化按键字体。
-    - 拦截 `SoftKeyView.q(ILjava/lang/CharSequence;)`，直接注入按键字形。
-    - 拦截 `EmojiView.h()` 与构造函数，以及 Emoji 渲染器（`Lnts;`）中的 `TextPaint`，替换 Typeface。
-  - `patches/.../features/font/GboardCustomFontFeatureMarkerPatch.kt`: 注入功能标记。
-* **扩展运行时 (Extension Runtime)**:
-  - `extensions/.../extension/font/GboardCustomFontRuntime.java`: 字体加载缓存、Emoji 范围检测、Typeface 回退逻辑。
-  - `extensions/.../extension/font/GboardCustomFontSettings.java`: 存储字体路径、Emoji-only 开关、字体缩放配置。
-  - `extensions/.../extension/font/GboardCustomFontSettingsFeature.java`: 设置页 UI、文件选择器与字体预览。
-* **生命周期挂载点**:
-  - `GboardKeyboardLayoutSettingsGroupFeature.java`: 挂载设置入口至“键盘布局”分组。
-  - `GboardFlagStoreColdStartInitializer.java`: 冷启动时触发 `GboardCustomFontRuntime.applyCustomFont(context)`。
-  - `RuntimeAbi.kt`: 定义 5 个专属 ABI 调度标识符（`CUSTOM_FONT_RUNTIME_*`）。
+### 可参考改进（来自 `Akshayykadam/PixelBoard`）
+* **Backend Pipeline Selection（推理后端切换/回退）**：在现有 `PRIVATE_INFERENCE_AICORE` 与 `GBOARD_SERVER` 基础上，完善非 Pixel 设备在本地 AICore 不可用时自动/一键回退至 Google 云端推理的机制与状态提示。
+* **Rambler 旋转宽限期**：屏幕旋转时增加约 1.5 秒宽限期，防止配置重建直接打断语音听写会话。
 
 ---
 
-## 4. 上游版本迭代标准化同步 SOP (Upstream Sync SOP)
+## 3. 上游同步 SOP
 
-当母仓库（`jasonwu1994/Gboard-patches`）发布支持新版 Gboard（如 18.6+ 或更高级别）的更新时，请严格按以下步骤推进：
+当 `upstream` 发布新版本或适配新版 Gboard 时，按以下步骤同步：
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Agent as 维护 Agent
-    participant Upstream as 母仓库 (upstream)
-    participant Local as 本地分支 (main)
-
-    Agent->>Upstream: git fetch upstream --tags
-    Agent->>Local: git checkout main
-    Agent->>Local: git merge upstream/main (或 git rebase)
-    Note over Local: 出现冲突时，执行安全审查与净化
-    Agent->>Local: 1. 剔除所有 lanftp / webclipboard / quickjs 相关文件
-    Agent->>Local: 2. 保留并确认 Custom Font 注册与字节码调用
-    Agent->>Local: 3. 更新 patches-list.json 与 catalog.json
-    Agent->>Local: 4. 重新计算 catalog.sha256
-    Agent->>Local: ./gradlew test
-    Agent->>Local: ./gradlew assemble
-    Local-->>Agent: 验证全部通过，提交变更
-```
-
-### 步骤详解
-
-#### 步骤 1：获取上游最新变更
-```powershell
-& "D:\Program Files\Git\cmd\git.exe" fetch upstream --tags
-```
-
-#### 步骤 2：对齐基础
-在 `main` 分支合并或挑拣上游最新版本（如 `v4.x.y` 或新 commit）。
-
-#### 步骤 3：安全净化审查（自动/半自动处理冲突）
-1. **删除新增或修改的敏感文件**：
-   如果上游修改了 `lanftp` 或 `webclipboard` 相关文件，直接执行 `git rm -rf` 将其彻底移除。
-2. **清理配置与构建脚本**：
-   - `extensions/extension/build.gradle.kts`: 确保不包含 `org.apache.ftpserver`、`org.apache.mina` 依赖及 QuickJS 构建任务。
-   - `GboardClipboardSettingsFeature.java`: 确保不包含 Web Clipboard 导航子项。
-   - `GboardTopRowSwipeRuntime.java`: 确保仅执行纯文本插入，不执行任何 JS 引擎调用。
-3. **维护字体补丁挂载**：
-   - 检查 `GboardPatchRegistry.kt` 是否包含 `gboardCustomFontPatch`。
-   - 检查 `RuntimeAbi.kt` 是否包含 `CUSTOM_FONT_RUNTIME_*`。
-   - 检查 `GboardKeyboardLayoutSettingsGroupFeature.java` 是否包含字体设置入口。
-
-#### 步骤 4：元数据与产品目录同步
-1. **更新 `patches-list.json`**：确保 `Custom Font & Modern Emoji` 在列表中，且兼容版本数组包含最新 Gboard 版本。
-2. **更新 `gboard-port-product-catalog.json`**：确认 `custom_font` 条目完整。
-3. **更新校验和**：
+1. **拉取并合并上游**：
    ```powershell
-   (Get-FileHash -Path "patches\src\main\resources\gboard\gboard-port-product-catalog.json" -Algorithm SHA256).Hash.ToLower() | Out-File -Encoding ascii -NoNewline "patches\src\main\resources\gboard\gboard-port-product-catalog.sha256"
+   git fetch upstream --tags
+   git checkout main
+   git merge upstream/main
+   ```
+2. **隐私净化审查**：
+   * 若上游新增或修改 `lanftp`、`webclipboard`、`quickjs` 相关文件，直接 `git rm -rf` 删除。
+   * 检查 `extensions/extension/build.gradle.kts`，确保无 `ftpserver`、`mina` 依赖及 QuickJS 构建任务。
+   * 检查 `GboardClipboardSettingsFeature.java`（无 Web Clipboard 入口）与 `GboardTopRowSwipeRuntime.java`（仅纯文本插入）。
+   * 确认 `GboardPatchRegistry.kt`、`RuntimeAbi.kt` 与 `GboardKeyboardLayoutSettingsGroupFeature.java` 中的 Custom Font 挂载完好。
+3. **目录与校验和同步**：
+   * 更新 `patches-list.json` 与 `patches/src/main/resources/gboard/gboard-port-product-catalog.json`（确认 `custom_font` 与兼容版本号完整）。
+   * 重新生成 SHA-256（须为纯小写、无 BOM、无尾随换行）：
+     ```powershell
+     (Get-FileHash -Path "patches\src\main\resources\gboard\gboard-port-product-catalog.json" -Algorithm SHA256).Hash.ToLower() | Out-File -Encoding ascii -NoNewline "patches\src\main\resources\gboard\gboard-port-product-catalog.sha256"
+     ```
+4. **测试与构建验证**：
+   ```powershell
+   .\gradlew test --continue
+   .\gradlew assemble
    ```
 
-#### 步骤 5：自动化校验
-```powershell
-# 1. 运行所有单元与契约测试
-.\gradlew test --continue
-
-# 2. 构建 Patch Bundle 产物
-.\gradlew assemble
-```
-
 ---
 
-## 5. 常见陷阱与避坑指南 (Troubleshooting)
+## 4. 常见避坑
 
-1. **命名空间与 XML 属性重复 (`Attribute already specified`)**：
-   - Gboard 官方 split manifest 在某些解包后不是 namespace-aware 的。对 XML element 增删属性时，必须统一使用 `dev.jason.gboardpatches.patches.gboard.shared.GboardManifestXmlUtilsKt` 中的 `setManifestAndroidAttribute` / `removeManifestAndroidAttribute`，避免抛出 `SAXParseException`。
-2. **Catalog 校验失败 (`sha256 mismatch`)**：
-   - 只要改动了 `gboard-port-product-catalog.json`，必须立即重新生成 `gboard-port-product-catalog.sha256`。文件内必须纯小写、无额外空行或 BOM 头。
-3. **新版本 Gboard 类混淆变化**：
-   - 若 Gboard 升级导致类名改变，先在 `gboard-xxx/dex` 中检索核心类（如 `SoftKeyView`、`AutoCenterScaleTextView`、`EmojiView`）。
-   - `GboardCustomFontPatch.kt` 采用候选类名列表设计（如 `AUTO_CENTER_SCALE_TEXT_VIEW_CANDIDATES`），只需向列表追加新版本的包名或类名即可平滑兼容。
+1. **Manifest XML 属性重复 (`Attribute already specified`)**：Gboard split manifest 解包后可能非 namespace-aware，增删属性务必使用 `GboardManifestXmlUtils.kt` 的 `setManifestAndroidAttribute` / `removeManifestAndroidAttribute`。
+2. **Catalog 校验失败 (`sha256 mismatch`)**：修改 `gboard-port-product-catalog.json` 后必须立即重算 `gboard-port-product-catalog.sha256`。
+3. **Gboard 升级类混淆变化**：若字节码定位失败，在目标 APK dex 中检索核心类（如 `SoftKeyView`、`AutoCenterScaleTextView`、`EmojiView`），向 `GboardCustomFontPatch.kt` 的候选列表（如 `AUTO_CENTER_SCALE_TEXT_VIEW_CANDIDATES`）追加新类名即可。

@@ -17,12 +17,12 @@ public final class GboardSettingsLocaleManager {
 
     public static String readLanguagePreference(SharedPreferences preferences) {
         if (preferences == null) {
-            return LANGUAGE_SYSTEM;
+            return LANGUAGE_TRADITIONAL_CHINESE;
         }
         return normalizePreferenceValue(
                 preferences.getString(
                         GboardPatchesSettings.PREF_KEY_SETTINGS_UI_LANGUAGE,
-                        GboardSettingsLocaleManager.LANGUAGE_SYSTEM));
+                        GboardSettingsLocaleManager.LANGUAGE_TRADITIONAL_CHINESE));
     }
 
     public static void writeLanguagePreference(Context context, String value) {

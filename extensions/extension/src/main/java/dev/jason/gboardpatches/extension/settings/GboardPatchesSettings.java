@@ -12,7 +12,7 @@ public final class GboardPatchesSettings {
     public static final String PREF_KEY_SETTINGS_UI_LANGUAGE =
             "pref_settings_ui_language";
     public static final String DEFAULT_SETTINGS_UI_LANGUAGE =
-            GboardSettingsLocaleManager.LANGUAGE_SYSTEM;
+            GboardSettingsLocaleManager.LANGUAGE_TRADITIONAL_CHINESE;
 
     private GboardPatchesSettings() {
     }

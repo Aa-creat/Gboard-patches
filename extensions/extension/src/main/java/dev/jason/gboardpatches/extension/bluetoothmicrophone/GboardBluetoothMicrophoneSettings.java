@@ -10,7 +10,7 @@ import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
 public final class GboardBluetoothMicrophoneSettings {
     public static final String PREF_KEY_ENABLED =
             "pref_use_bluetooth_microphone_override_enabled";
-    public static final boolean DEFAULT_ENABLED = false;
+    public static final boolean DEFAULT_ENABLED = true;
 
     private GboardBluetoothMicrophoneSettings() {
     }
@@ -23,7 +23,7 @@ public final class GboardBluetoothMicrophoneSettings {
 
     public static boolean readEnabled(SharedPreferences preferences) {
         if (preferences == null) {
-            return false;
+            return DEFAULT_ENABLED;
         }
         Map<String, ?> values = preferences.getAll();
         if (!values.containsKey(PREF_KEY_ENABLED)) {

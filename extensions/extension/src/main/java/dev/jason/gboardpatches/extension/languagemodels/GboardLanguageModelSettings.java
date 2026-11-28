@@ -65,12 +65,12 @@ public final class GboardLanguageModelSettings {
         Map<Family, String> choices = new EnumMap<>(Family.class);
         for (Family family : Family.values()) {
             Object choice = values.get(family.preferenceKey());
-            if (choice == null) choice = GboardLanguageModelCatalog.APK;
+            if (choice == null) choice = GboardLanguageModelCatalog.PIXEL;
             if (!(choice instanceof String text)
                     || !GboardLanguageModelCatalog.choices(family).contains(text)) return null;
             choices.put(family, text);
         }
-        return new Snapshot(Boolean.TRUE.equals(enabled), choices);
+        return new Snapshot(enabled == null || Boolean.TRUE.equals(enabled), choices);
     }
 
     public static boolean write(Context context, Family family, String choice, Boolean enabled) {

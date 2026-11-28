@@ -9,10 +9,10 @@ public final class GboardLatinGlobeKeyIgnoreIntervalSettings {
             "pref_latin_globe_key_ignore_interval_enabled";
     public static final String PREF_KEY_INTERVAL_MS =
             "pref_latin_globe_key_ignore_interval_ms";
-    public static final boolean DEFAULT_ENABLED = false;
+    public static final boolean DEFAULT_ENABLED = true;
     public static final int MIN_INTERVAL_MS = 0;
     public static final int MAX_INTERVAL_MS = 1000;
-    public static final int DEFAULT_INTERVAL_MS = 500;
+    public static final int DEFAULT_INTERVAL_MS = 100;
 
     private GboardLatinGlobeKeyIgnoreIntervalSettings() {
     }

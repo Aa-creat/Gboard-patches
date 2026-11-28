@@ -7,7 +7,7 @@ import java.util.Map;
 public final class GboardAccessPointCountSettings {
     public static final String PREF_KEY_ENABLED = "pref_access_point_count_enabled";
     public static final String PREF_KEY_COUNT = "pref_access_point_count_value";
-    public static final boolean DEFAULT_ENABLED = false;
+    public static final boolean DEFAULT_ENABLED = true;
     public static final int DEFAULT_COUNT = 6;
     public static final int MIN_COUNT = 3;
     public static final int MAX_COUNT = 8;

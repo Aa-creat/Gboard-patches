@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 public final class GboardOcrSettings {
     public static final String PREF_FILE = "gboard_ocr_settings";
     public static final String PREF_KEY_ENGINE = "pref_ocr_engine";
-    public static final String DEFAULT_ENGINE = "latin";
+    public static final String DEFAULT_ENGINE = "chinese";
 
     private GboardOcrSettings() {
     }

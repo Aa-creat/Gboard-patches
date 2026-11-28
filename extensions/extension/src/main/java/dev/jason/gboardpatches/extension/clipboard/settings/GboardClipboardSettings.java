@@ -50,19 +50,20 @@ public final class GboardClipboardSettings {
             "pref_clipboard_content_max_lines_custom";
 
     public static final boolean DEFAULT_CLIPBOARD_ENABLED = true;
-    public static final boolean DEFAULT_CLIPBOARD_SHOW_COUNTDOWN = true;
+    public static final boolean DEFAULT_CLIPBOARD_SHOW_COUNTDOWN = false;
     public static final boolean DEFAULT_CLIPBOARD_SHOW_CREATION_TIME = false;
-    public static final boolean DEFAULT_CLIPBOARD_SHOW_ORDER_INDEX = true;
+    public static final boolean DEFAULT_CLIPBOARD_SHOW_ORDER_INDEX = false;
     public static final boolean DEFAULT_CLIPBOARD_SHOW_SENSITIVE_CONTENT = false;
     public static final boolean DEFAULT_CLIPBOARD_CARD_PREVIEW_LIMIT_ENABLED = false;
     public static final String DEFAULT_CLIPBOARD_ORDER_INDEX_MODE =
             CLIPBOARD_ORDER_INDEX_MODE_NEWEST_FIRST;
-    public static final int DEFAULT_CLIPBOARD_COLUMN_COUNT = CLIPBOARD_COLUMN_COUNT_TWO;
+    public static final int DEFAULT_CLIPBOARD_COLUMN_COUNT = CLIPBOARD_COLUMN_COUNT_THREE;
     public static final long DEFAULT_CLIPBOARD_TTL_MS = TTL_ONE_HOUR_MS;
+    public static final String DEFAULT_CLIPBOARD_TTL_SELECTION = PREF_VALUE_CUSTOM;
     public static final int DEFAULT_CLIPBOARD_MAX_COUNT = MAX_COUNT_ONE_HUNDRED;
     public static final int DEFAULT_CLIPBOARD_CONTENT_MAX_LINES =
             CLIPBOARD_CONTENT_MAX_LINES_STOCK;
-    public static final int DEFAULT_CLIPBOARD_TTL_CUSTOM_MINUTES = 60;
+    public static final int DEFAULT_CLIPBOARD_TTL_CUSTOM_MINUTES = 1440;
     public static final int DEFAULT_CLIPBOARD_MAX_COUNT_CUSTOM = MAX_COUNT_ONE_HUNDRED;
     public static final int DEFAULT_CLIPBOARD_CONTENT_MAX_LINES_CUSTOM =
             CLIPBOARD_CONTENT_MAX_LINES_EXTENDED;
@@ -110,7 +111,7 @@ public final class GboardClipboardSettings {
                 Integer.toString(DEFAULT_CLIPBOARD_COLUMN_COUNT));
         editor = putStringPreferenceIfMissing(editor, preferences,
                 PREF_KEY_CLIPBOARD_TTL_MS,
-                Long.toString(DEFAULT_CLIPBOARD_TTL_MS));
+                DEFAULT_CLIPBOARD_TTL_SELECTION);
         editor = putStringPreferenceIfMissing(editor, preferences,
                 PREF_KEY_CLIPBOARD_MAX_COUNT,
                 Integer.toString(DEFAULT_CLIPBOARD_MAX_COUNT));
@@ -349,7 +350,7 @@ public final class GboardClipboardSettings {
         Object rawValue = preferences.getAll().get(PREF_KEY_CLIPBOARD_TTL_MS);
         String rawSelection = readSelectionValue(preferences,
                 PREF_KEY_CLIPBOARD_TTL_MS,
-                Long.toString(DEFAULT_CLIPBOARD_TTL_MS));
+                DEFAULT_CLIPBOARD_TTL_SELECTION);
         Object rawCustomValue = preferences.getAll().get(PREF_KEY_CLIPBOARD_TTL_CUSTOM_MINUTES);
         int customMinutes = parseIntPreferenceValue(rawCustomValue,
                 DEFAULT_CLIPBOARD_TTL_CUSTOM_MINUTES);
@@ -509,7 +510,7 @@ public final class GboardClipboardSettings {
 
     private static long resolveClipboardTtlMs(SharedPreferences preferences) {
         String value = readStringPreference(preferences, PREF_KEY_CLIPBOARD_TTL_MS,
-                Long.toString(DEFAULT_CLIPBOARD_TTL_MS));
+                DEFAULT_CLIPBOARD_TTL_SELECTION);
         if (PREF_VALUE_CUSTOM.equals(value)) {
             return ((long) readClipboardTtlCustomMinutes(preferences)) * MINUTE_MS;
         }

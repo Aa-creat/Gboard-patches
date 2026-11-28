@@ -18,7 +18,7 @@ public final class GboardAdvancedVoiceSettings {
     public static final String BACKEND_RAMBLER = "rambler";
     public static final boolean DEFAULT_ENABLED = true;
     public static final String DEFAULT_BACKEND = BACKEND_ADVANCED;
-    public static final boolean DEFAULT_ZH_TW_PUNCTUATION_ENABLED = false;
+    public static final boolean DEFAULT_ZH_TW_PUNCTUATION_ENABLED = true;
 
     private GboardAdvancedVoiceSettings() {
     }

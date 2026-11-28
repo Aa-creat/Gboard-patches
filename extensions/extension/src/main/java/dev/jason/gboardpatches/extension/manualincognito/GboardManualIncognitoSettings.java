@@ -16,7 +16,7 @@ public final class GboardManualIncognitoSettings {
     public static final String PREF_ALLOW_VOICE_TYPING =
             "pref_incognito_allow_voice_typing";
 
-    public static final boolean DEFAULT_FEATURE_ENABLED = false;
+    public static final boolean DEFAULT_FEATURE_ENABLED = true;
     public static final boolean DEFAULT_MANUAL_REQUESTED = false;
     public static final boolean DEFAULT_ALLOW_CLIPBOARD = false;
     public static final boolean DEFAULT_ALLOW_VOICE_TYPING = false;
