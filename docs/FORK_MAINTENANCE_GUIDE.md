@@ -81,3 +81,5 @@
 1. **Manifest XML 属性重复 (`Attribute already specified`)**：Gboard split manifest 解包后可能非 namespace-aware，增删属性务必使用 `GboardManifestXmlUtils.kt` 的 `setManifestAndroidAttribute` / `removeManifestAndroidAttribute`。
 2. **Catalog 校验失败 (`sha256 mismatch`)**：修改 `gboard-port-product-catalog.json` 后必须立即重算 `gboard-port-product-catalog.sha256`。
 3. **Gboard 升级类混淆变化**：若字节码定位失败，在目标 APK dex 中检索核心类（如 `SoftKeyView`、`AutoCenterScaleTextView`、`EmojiView`），向 `GboardCustomFontPatch.kt` 的候选列表（如 `AUTO_CENTER_SCALE_TEXT_VIEW_CANDIDATES`）追加新类名即可。
+4. **Release CI 依赖拉取权限**：`.github/workflows/release.yml` 保持使用仓库内置 `secrets.GITHUB_TOKEN` 访问 `MorpheApp/registry`，避免同步上游 `secrets.MORPHE_PACKAGES_TOKEN` 后因个人 PAT 过期导致构建失败。
+5. **本地测试 JDK 版本**：运行 `:extensions:extension:testDebugUnitTest`（含 Robolectric）时需使用 JDK 21（如 `D:\Android\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`），避免默认 JDK 25 触发 ASM `ClassReader` 报错。
