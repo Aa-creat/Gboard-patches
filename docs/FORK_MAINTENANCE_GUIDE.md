@@ -35,6 +35,8 @@
 ### 可参考改进（来自 `Akshayykadam/PixelBoard`）
 * **Backend Pipeline Selection（推理后端切换/回退）**：在现有 `PRIVATE_INFERENCE_AICORE` 与 `GBOARD_SERVER` 基础上，完善非 Pixel 设备在本地 AICore 不可用时自动/一键回退至 Google 云端推理的机制与状态提示。
 * **Rambler 旋转宽限期**：屏幕旋转时增加约 1.5 秒宽限期，防止配置重建直接打断语音听写会话。
+* **Undo Unlimited（Undo 无上限）**：移除 `UndoStack` 的分块数量与 `65,536` 字符历史缓冲区上限（`GboardUndoUnlimitedPatch.kt`）。
+* **Translate Limit Removal（翻译字数限制解除）**：移除 `TranslateKeyboard` 输入框与查询长度限制，并在 `GboardTranslateRuntime.java` 中对超长请求自动分段翻译与拼接（`GboardTranslateLimitPatch.kt`）。
 
 ---
 

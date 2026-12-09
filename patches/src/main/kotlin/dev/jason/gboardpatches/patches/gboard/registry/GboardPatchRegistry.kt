@@ -89,6 +89,8 @@ import dev.jason.gboardpatches.patches.gboard.features.swipedismiss.gboardSwipeD
 import dev.jason.gboardpatches.patches.gboard.features.swipedismiss.gboardSwipeDismissFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowPanelLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowSwipeFeatureMarkerPatch
+import dev.jason.gboardpatches.patches.gboard.features.translate.gboardTranslateLimitBytecodePatch
+import dev.jason.gboardpatches.patches.gboard.features.undo.gboardUndoUnlimitedBytecodePatch
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsFeatureMarkerPatch
@@ -936,9 +938,37 @@ val gboardCustomFontPatch = gboardPublicResourcePatch(
     )
 }
 
+@Suppress("unused")
+val gboardUndoUnlimitedPatch = gboardPublicResourcePatch(
+    featureId = "undo_unlimited",
+    name = "Undo Unlimited",
+    description = "移除 Gboard 復原堆疊的區段數量與 65,536 字元上限\n" +
+        "Remove chunk count and 65,536-character history caps from Gboard's Undo stack.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+
+    dependsOn(gboardUndoUnlimitedBytecodePatch)
+}
+
+@Suppress("unused")
+val gboardTranslateLimitPatch = gboardPublicResourcePatch(
+    featureId = "translate_limit",
+    name = "Translate Limit Removal",
+    description = "移除 Google 翻譯輸入框與查詢的字數限制，並自動分段翻譯超長內容\n" +
+        "Remove character limits from Gboard's Google Translate input box and chunk oversized queries.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+
+    dependsOn(gboardTranslateLimitBytecodePatch)
+}
+
 object GboardPublishedPatchCatalog {
     val morpheRegistrations: Set<Patch> = linkedSetOf(
         gboardCustomFontPatch,
+        gboardUndoUnlimitedPatch,
+        gboardTranslateLimitPatch,
         gboardZhuyinSlideInputPatch,
         gboardEnglishQwertySlideUppercaseTogglePatch,
         gboardHideLongPressAccentsPatch,

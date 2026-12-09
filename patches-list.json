@@ -541,6 +541,30 @@
       "options": []
     },
     {
+      "name": "Translate Limit Removal",
+      "description": "移除 Google 翻譯輸入框與查詢的字數限制，並自動分段翻譯超長內容\nRemove character limits from Gboard's Google Translate input box and chunk oversized queries.",
+      "use": true,
+      "dependencies": [],
+      "compatiblePackages": {
+        "com.google.android.inputmethod.latin": [
+          "18.8.3.1022711984-release-arm64-v8a"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Undo Unlimited",
+      "description": "移除 Gboard 復原堆疊的區段數量與 65,536 字元上限\nRemove chunk count and 65,536-character history caps from Gboard's Undo stack.",
+      "use": true,
+      "dependencies": [],
+      "compatiblePackages": {
+        "com.google.android.inputmethod.latin": [
+          "18.8.3.1022711984-release-arm64-v8a"
+        ]
+      },
+      "options": []
+    },
+    {
       "name": "Use Bluetooth Microphone",
       "description": "啟用 語音輸入 -> 使用藍芽麥克風\nEnable Voice typing -> Use Bluetooth microphone.",
       "use": true,

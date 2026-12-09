@@ -9,10 +9,12 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableField.Companion.toMutab
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableField
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
@@ -316,4 +318,43 @@ internal fun MutableMethod.addInstructionsBeforeReturnOnAllPaths(returnIndex: In
     }
     replaceInstruction(returnIndex, "nop")
     addInstructions(returnIndex + 1, smali + "\n" + returnSmali)
+}
+
+internal fun Method.hasStringConstants(vararg constants: String): Boolean {
+    if (constants.isEmpty()) return true
+    val instructions = implementation?.instructions ?: return false
+    val remaining = constants.toMutableSet()
+    for (instruction in instructions) {
+        val str = ((instruction as? ReferenceInstruction)?.reference as? StringReference)?.string
+            ?: continue
+        if (remaining.remove(str) && remaining.isEmpty()) {
+            return true
+        }
+    }
+    return false
+}
+
+internal fun BytecodePatchContext.findMethodByStringConstants(
+    vararg constants: String,
+): MutableMethod? {
+    var foundClassType: String? = null
+    var foundMethodName: String? = null
+    var foundReturnType: String? = null
+    var foundParamTypes: List<String>? = null
+    classDefForEach { classDef ->
+        if (foundClassType != null) return@classDefForEach
+        val method = classDef.methods.firstOrNull { it.hasStringConstants(*constants) }
+            ?: return@classDefForEach
+        foundClassType = classDef.type
+        foundMethodName = method.name
+        foundReturnType = method.returnType
+        foundParamTypes = method.parameterTypes.map { it.toString() }
+    }
+    val type = foundClassType ?: return null
+    val mutableClass = mutableClassDefByOrNull(type) ?: return null
+    return mutableClass.methods.firstOrNull {
+        it.name == foundMethodName &&
+            it.returnType == foundReturnType &&
+            it.parameterTypes.map { p -> p.toString() } == foundParamTypes
+    }
 }
