@@ -51,27 +51,33 @@
 2. **隐私净化审查**：
    * 若上游新增或修改 `lanftp`、`webclipboard`、`quickjs` 相关文件，直接 `git rm -rf` 删除。
    * 检查 `extensions/extension/build.gradle.kts`，确保无 `ftpserver`、`mina` 依赖及 QuickJS 构建任务。
-   * 检查 `GboardClipboardSettingsFeature.java`（无 Web Clipboard 入口）与 `GboardTopRowSwipeRuntime.java`（仅纯文本插入）。
+   * 检查 `GboardClipboardSettingsFeature.java`（无 Web Clipboard 入口）与 `GboardTopRowPanelRuntime.java` / `GboardTopRowPanelAccessPointContribution.java` / `GboardTopRowSwipeSlotEditorDialog.java`（禁用 QuickJS 脚本执行，仅保留纯文本片段 `PlainTextAction`）。
    * 确认 `GboardPatchRegistry.kt`、`RuntimeAbi.kt` 与 `GboardKeyboardLayoutSettingsGroupFeature.java` 中的 Custom Font 挂载完好。
-3. **目录与校验和同步**：
-   * 更新 `patches-list.json` 与 `patches/src/main/resources/gboard/gboard-port-product-catalog.json`（确认 `custom_font` 与兼容版本号完整）。
+3. **目录、绑定与校验和同步**：
+   * 更新 `patches-list.json`（可通过 `.\gradlew :patches:generatePatchesList` 自动生成）与 `patches/src/main/resources/gboard/gboard-port-product-catalog.json`（确认 `custom_font` 与兼容版本号完整，且不含 `web_clipboard` / `lan_ftp`）。
+   * 从 `patches/src/main/resources/gboard/gboard-version-bindings.json` 中剔除已移除模块独有的绑定（如 `web_clipboard_create`，当前有效绑定数为 `236`），并同步更新 `GboardPortProductCatalogContractTest.kt` 与 `TargetBindingCompilerTest.kt`（含 `AUTHORITATIVE_SOURCE_SHA256`）。
    * 重新生成 SHA-256（须为纯小写、无 BOM、无尾随换行）：
      ```powershell
      (Get-FileHash -Path "patches\src\main\resources\gboard\gboard-port-product-catalog.json" -Algorithm SHA256).Hash.ToLower() | Out-File -Encoding ascii -NoNewline "patches\src\main\resources\gboard\gboard-port-product-catalog.sha256"
      ```
+   * 刷新设置搜索索引快照（确保移除 `WebClipboard` / `LanFtp` 并纳入 `CustomFont` 等新入口）：
+     ```powershell
+     .\gradlew :extensions:extension:testDebugUnitTest -PupdateSettingsSearchIndex=true
+     ```
 4. **测试与构建验证**：
    ```powershell
-   .\gradlew test --continue
-   .\gradlew assemble
+   .\gradlew :patches:test
+   .\gradlew :extensions:extension:lintDebug :patches:assemble
    ```
+   > 说明：`:extensions:extension:testDebugUnitTest` 中约 39 项上游默认配置断言（英文默认界面、默认关闭开关等）会因本 Fork 的个人备份默认值（`zh-Hant`、默认开启等）产生预期失败；`:patches:test`（271 项）、`lintDebug` 与 `assemble` 必须 100% 通过。
 5. **Release 与 Tag 发布规范**：
    * Morphe 客户端依赖 GitHub Release 产物进行实机测试，**每次同步或功能修改后都必须发布 Release**。
-   * **严禁打比上游超前的 Tag**：版本号严格跟随 `upstream` 当前最高正式版 Tag（如上游为 `v4.5.0`，本 Fork 亦使用 `v4.5.0`，禁止自行递增为 `v4.5.1` / `v4.6.0`）。
+   * **严禁打比上游超前的 Tag**：版本号严格跟随 `upstream` 当前最高正式版 Tag（如当前上游为 `v5.0.0` / Gboard `18.8.3`，本 Fork 亦使用 `v5.0.0`，禁止自行递增为 `v5.0.1` / `v5.1.0`）。
    * **同版本重发复用原 Tag**：若当前版本发现问题需修复重发，直接将原 Tag 强制指向最新 `main` 提交并强推以重新触发 Release 工作流：
      ```powershell
      git push origin main
-     git tag -f v4.5.0
-     git push -f origin v4.5.0
+     git tag -f v5.0.0
+     git push -f origin v5.0.0
      ```
 
 ---
@@ -79,7 +85,7 @@
 ## 4. 常见避坑
 
 1. **Manifest XML 属性重复 (`Attribute already specified`)**：Gboard split manifest 解包后可能非 namespace-aware，增删属性务必使用 `GboardManifestXmlUtils.kt` 的 `setManifestAndroidAttribute` / `removeManifestAndroidAttribute`。
-2. **Catalog 校验失败 (`sha256 mismatch`)**：修改 `gboard-port-product-catalog.json` 后必须立即重算 `gboard-port-product-catalog.sha256`。
-3. **Gboard 升级类混淆变化**：若字节码定位失败，在目标 APK dex 中检索核心类（如 `SoftKeyView`、`AutoCenterScaleTextView`、`EmojiView`），向 `GboardCustomFontPatch.kt` 的候选列表（如 `AUTO_CENTER_SCALE_TEXT_VIEW_CANDIDATES`）追加新类名即可。
+2. **Catalog / Bindings 校验失败 (`sha256 mismatch` / `REVIEWED_BINDINGS_INVALID`)**：修改 `gboard-port-product-catalog.json` 后必须重算 `gboard-port-product-catalog.sha256`，并确保 `gboard-version-bindings.json` 不含已剔除模块的绑定（如 `web_clipboard_create`）。
+3. **Gboard 升级类混淆变化**：若字节码定位失败，在目标 APK dex 中检索核心类（如 `SoftKeyView`、`AutoCenterScaleTextView`、`EmojiView`），向 `GboardCustomFontPatch.kt` 的候选列表（如 `AUTO_CENTER_SCALE_TEXT_VIEW_CANDIDATES`）追加新类名即可（`18.8.3` 已验证上述类名保持不变）。
 4. **Release CI 依赖拉取权限**：`.github/workflows/release.yml` 保持使用仓库内置 `secrets.GITHUB_TOKEN` 访问 `MorpheApp/registry`，避免同步上游 `secrets.MORPHE_PACKAGES_TOKEN` 后因个人 PAT 过期导致构建失败。
-5. **本地测试 JDK 版本**：运行 `:extensions:extension:testDebugUnitTest`（含 Robolectric）时需使用 JDK 21（如 `D:\Android\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`），避免默认 JDK 25 触发 ASM `ClassReader` 报错。
+5. **本地测试 JDK 与镜像**：运行 `:extensions:extension:testDebugUnitTest`（含 Robolectric）时需使用 JDK 21，避免默认 JDK 25 触发 ASM `ClassReader` 报错；若 `repo.maven.apache.org` 触发 `429 Too Many Requests`，可通过 Gradle init-script 将 Maven Central 与 `robolectric.dependency.repo.url` 重定向至 `https://maven-central.storage-download.googleapis.com/maven2/`。

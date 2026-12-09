@@ -1,5 +1,5 @@
 {
-  "version": "4.5.0",
+  "version": "5.0.0",
   "patches": [
     {
       "name": "AI Writing Tools",
@@ -8,19 +8,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
-        ]
-      },
-      "options": []
-    },
-    {
-      "name": "Access Points menu style",
-      "description": "切換新版或舊版 Access Points 選單樣式\nSwitch between the new and legacy Access Points menu styles.",
-      "use": true,
-      "dependencies": [],
-      "compatiblePackages": {
-        "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -32,7 +20,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -44,7 +32,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -56,19 +44,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
-        ]
-      },
-      "options": []
-    },
-    {
-      "name": "Change emoji size",
-      "description": "變更表情符號大小\nChange emoji size.",
-      "use": true,
-      "dependencies": [],
-      "compatiblePackages": {
-        "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -80,7 +56,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -92,7 +68,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -104,7 +80,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -116,7 +92,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": [
@@ -147,7 +123,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -159,7 +135,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -171,7 +147,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -183,7 +159,19 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Emoji Kitchen Browse",
+      "description": "啟用表情符號廚房右側展開瀏覽按鈕\nEnable the Emoji Kitchen expand browse button.",
+      "use": true,
+      "dependencies": [],
+      "compatiblePackages": {
+        "com.google.android.inputmethod.latin": [
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -195,7 +183,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -207,7 +195,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -219,7 +207,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -231,7 +219,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -243,7 +231,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -255,7 +243,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -267,7 +255,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -279,7 +267,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -291,7 +279,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -303,7 +291,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -315,7 +303,19 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Hide Long-Press Accents",
+      "description": "在拉丁字母長按彈窗中隱藏重音字母，保留符號與長按編輯快捷鍵\nHide accented Latin letter variants in long-press popups while keeping symbols and editing shortcuts.",
+      "use": true,
+      "dependencies": [],
+      "compatiblePackages": {
+        "com.google.android.inputmethod.latin": [
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -327,7 +327,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -339,7 +339,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -351,7 +351,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -363,7 +363,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -375,7 +375,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -387,7 +387,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -399,7 +399,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": [
@@ -433,25 +433,25 @@
       ]
     },
     {
-      "name": "Quick Insert",
-      "description": "啟用快速插入面板與工具列入口\nEnable the Quick Insert panel and toolbar access point.",
-      "use": true,
-      "dependencies": [],
-      "compatiblePackages": {
-        "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
-        ]
-      },
-      "options": []
-    },
-    {
       "name": "Rounded Keyboard Panel",
       "description": "自訂鍵盤面板哪些角落呈現圓角，並分別設定上方與下方半徑。\nCustomize which corners of the keyboard panel are rounded, and set the top and bottom radii separately.",
       "use": true,
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Second Toolbar Row",
+      "description": "新增常駐的第二排 Gboard 工具列按鈕，打字出現候選字時也不會消失\nKeep a persistent second row of Gboard toolbar buttons visible even while typing.",
+      "use": true,
+      "dependencies": [],
+      "compatiblePackages": {
+        "com.google.android.inputmethod.latin": [
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -463,7 +463,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -475,7 +475,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -487,7 +487,19 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Snippets & Scripts",
+      "description": "透過工具列懸浮面板輸入常用文字片段或執行 JavaScript 腳本\nInsert saved text snippets or run JavaScript scripts from the toolbar floating panel.",
+      "use": true,
+      "dependencies": [],
+      "compatiblePackages": {
+        "com.google.android.inputmethod.latin": [
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -499,19 +511,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
-        ]
-      },
-      "options": []
-    },
-    {
-      "name": "Swipeable Custom Top Row",
-      "description": "滑動鍵盤第一排，在原生列與可自訂文字/JavaScript 列之間切換\nSwipe the keyboard top row to switch between the stock row and a customizable text/JavaScript row.",
-      "use": true,
-      "dependencies": [],
-      "compatiblePackages": {
-        "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -523,7 +523,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -535,7 +535,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -547,7 +547,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -559,7 +559,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -573,7 +573,7 @@
       ],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []
@@ -585,7 +585,7 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.inputmethod.latin": [
-          "18.5.4.993608717-release-arm64-v8a"
+          "18.8.3.1022711984-release-arm64-v8a"
         ]
       },
       "options": []

@@ -23,9 +23,9 @@ class RuntimeCallEmitterTest {
         assertEquals(
             "invoke-static/range {v4 .. v4}, " +
                 "Ldev/jason/gboardpatches/extension/toprowswipe/" +
-                "GboardTopRowSwipeRuntime;->afterSoftKeyBound(Ljava/lang/Object;)V",
+                "GboardTopRowPanelRuntime;->start(Ljava/lang/Object;)V",
             RuntimeCallEmitter.invoke(
-                RuntimeCallId.TOP_ROW_SWIPE_RUNTIME_AFTER_SOFT_KEY_BOUND,
+                RuntimeCallId.TOP_ROW_PANEL_START,
                 registers = "v4 .. v4",
             ),
         )
