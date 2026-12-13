@@ -108,7 +108,6 @@ final class GboardSettingsSearchIndexData {
             {1, R.string.gboard_patches_ai_writing_tools_all_keyboards_title, R.string.gboard_patches_ai_writing_tools_all_keyboards_summary, 0},
             {1, R.string.gboard_patches_ai_writing_tools_backend_type_title, R.string.gboard_patches_ai_writing_tools_backend_type_summary, 0},
             {1, R.string.gboard_patches_ai_writing_tools_auto_fallback_title, R.string.gboard_patches_ai_writing_tools_auto_fallback_summary, 0},
-            {1, R.string.gboard_patches_ai_writing_tools_switch_to_server_title, R.string.gboard_patches_ai_writing_tools_switch_to_server_summary, 0},
             {2, R.string.gboard_patches_advanced_voice_title, R.string.gboard_patches_advanced_voice_summary, 1},
             {2, R.string.gboard_patches_advanced_voice_enabled_title, R.string.gboard_patches_advanced_voice_enabled_summary, 0},
             {2, R.string.gboard_patches_advanced_voice_zh_tw_punctuation_title, R.string.gboard_patches_advanced_voice_zh_tw_punctuation_summary, 0},

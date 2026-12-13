@@ -71,7 +71,7 @@
    .\gradlew :patches:test
    .\gradlew :extensions:extension:lintDebug :patches:assemble
    ```
-   > 说明：`:extensions:extension:testDebugUnitTest` 中约 39 项上游默认配置断言（英文默认界面、默认关闭开关等）会因本 Fork 的个人备份默认值（`zh-Hant`、默认开启等）产生预期失败；`:patches:test`（271 项）、`lintDebug` 与 `assemble` 必须 100% 通过。
+   > 说明：`:extensions:extension:testDebugUnitTest` 中约 39 项上游默认配置断言（英文默认界面、默认关闭开关等）会因本 Fork 的个人备份默认值（`zh-Hant`、默认开启等）产生预期失败；`:patches:test`（272 项）、`lintDebug` 与 `assemble` 必须 100% 通过。
 5. **Release 与 Tag 发布规范**：
    * Morphe 客户端依赖 GitHub Release 产物进行实机测试，**每次同步或功能修改后都必须发布 Release**。
    * **严禁打比上游超前的 Tag**：版本号严格跟随 `upstream` 当前最高正式版 Tag（如当前上游为 `v5.0.1` / Gboard `18.8.3`，本 Fork 亦使用 `v5.0.1`，禁止自行递增为 `v5.0.2` / `v5.1.0`）。
