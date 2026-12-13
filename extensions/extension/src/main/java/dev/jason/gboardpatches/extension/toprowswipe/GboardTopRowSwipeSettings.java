@@ -15,7 +15,7 @@ public class GboardTopRowSwipeSettings {
     public static final int DEFAULT_PANEL_COLUMNS = 5;
     public static final int MIN_PANEL_COLUMNS = 1;
     public static final int MAX_PANEL_COLUMNS = 10;
-    public static final boolean DEFAULT_ENABLED = true;
+    public static final boolean DEFAULT_ENABLED = false;
     public static final boolean DEFAULT_SWIPE_GESTURE_ENABLED = true;
     public static final boolean DEFAULT_TOOLBAR_PANEL_ENABLED = true;
     public static final boolean DEFAULT_PANEL_AUTO_CLOSE = true;

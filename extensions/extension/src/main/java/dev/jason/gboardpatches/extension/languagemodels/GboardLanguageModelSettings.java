@@ -70,7 +70,7 @@ public final class GboardLanguageModelSettings {
                     || !GboardLanguageModelCatalog.choices(family).contains(text)) return null;
             choices.put(family, text);
         }
-        return new Snapshot(enabled == null || Boolean.TRUE.equals(enabled), choices);
+        return new Snapshot(Boolean.TRUE.equals(enabled), choices);
     }
 
     public static boolean write(Context context, Family family, String choice, Boolean enabled) {

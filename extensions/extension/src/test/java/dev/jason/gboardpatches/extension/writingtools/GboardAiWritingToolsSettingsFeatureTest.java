@@ -42,8 +42,8 @@ public final class GboardAiWritingToolsSettingsFeatureTest {
         Assert.assertNotNull(allKeyboardsRow);
         Assert.assertNotNull(backendRow);
         Assert.assertNotNull(autoFallbackRow);
-        Assert.assertEquals(5, screen.getRows().size());
-        Assert.assertEquals(1, screen.getStatusBlocks().size());
+        Assert.assertEquals(4, screen.getRows().size());
+        Assert.assertEquals(0, screen.getStatusBlocks().size());
         Assert.assertEquals(
                 "Force-show Corrections & suggestions > Writing tools > Show writing tools icon "
                         + "in suggestion strip while typing. Force-stop and restart Gboard for "
@@ -62,8 +62,8 @@ public final class GboardAiWritingToolsSettingsFeatureTest {
         Assert.assertTrue(allKeyboardsRow.isEnabled());
         Assert.assertTrue(backendRow.isEnabled());
         Assert.assertTrue(autoFallbackRow.isChecked());
-        Assert.assertTrue(autoFallbackRow.isEnabled());
-        Assert.assertEquals("PRIVATE_INFERENCE_AICORE", backendRow.getCurrentValue());
+        Assert.assertFalse(autoFallbackRow.isEnabled());
+        Assert.assertEquals("GBOARD_SERVER", backendRow.getCurrentValue());
     }
 
     @Test
@@ -122,7 +122,7 @@ public final class GboardAiWritingToolsSettingsFeatureTest {
                         "PRIVATE_INFERENCE_ASTREA"
                 },
                 host.choiceValues);
-        Assert.assertEquals("PRIVATE_INFERENCE_AICORE", host.choiceCurrentValue);
+        Assert.assertEquals("GBOARD_SERVER", host.choiceCurrentValue);
         host.choiceConsumer.accept("PRIVATE_INFERENCE_ASTREA");
         Assert.assertEquals(
                 "PRIVATE_INFERENCE_ASTREA",

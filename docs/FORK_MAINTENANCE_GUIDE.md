@@ -28,9 +28,9 @@
 
 ### 定制默认设置（对齐个人备份）
 首次安装/无配置时的默认值已按个人备份固化在 `extensions/.../extension/` 各 `*Settings.java` 中：
-* **核心功能**：自定义字体默认开启（`emoji_only`）；语言模型默认启用 `pixel_20261027`；设置界面语言默认 `zh-Hant`；启用工具栏数量控制（6 项）、空格键光标触控板、蓝牙麦克风覆盖、高级语音繁中标点、手动隐身模式、英文长按快捷/上滑大写、拉丁地球键忽略间隔 `100ms`；悬浮网页搜索默认高度 `50%`。
-* **剪贴板与 OCR**：剪贴板 3 列显示、关闭倒计时与序号、保留上限 `100` 条、自定义保留时长 `1440` 分钟（24h）、单条字数上限 `100,000`；OCR 默认引擎 `chinese`。
-* **AI 写作工具**：默认后端 `PRIVATE_INFERENCE_AICORE`。
+* **核心功能**：自定义字体默认开启（`emoji_only`）；语言模型默认关闭（开启后各模型默认预设 `pixel_20261027`）；设置界面语言默认 `zh-Hant`；默认启用工具栏数量控制（6 项）、无障碍布局、强制分割键盘、关闭主动建议按钮、空格键光标触控板、蓝牙麦克风覆盖、高级语音（`advanced`）与繁中标点、手动隐身模式、英文长按快捷（快捷操作置于首位 `first`）/上滑大写、拉丁地球键忽略间隔 `100ms`；悬浮网页搜索默认开启且初始高度 `50%`；工具栏编辑按钮（`Toolbar Editing Buttons`）与常用片段（`Snippets`）默认关闭（与磨砂玻璃、圆角键盘、第二排工具列、简化计算器、下拉收起键盘、空格键 Logo、现代按键触感、注音底排权重保持默认关闭）。
+* **剪贴板与 OCR**：剪贴板默认开启、3 列显示、关闭倒计时与序号、保留上限 `100` 条、自定义保留时长 `1440` 分钟（24h）、单条字数上限 `100,000`；OCR 默认引擎 `chinese`。
+* **AI 写作工具**：默认开启（全键盘适用），默认后端 `GBOARD_SERVER`（保留本地 AICore 不可用时自动回退至服务端开关默认开启）。
 
 ### 可参考改进（来自 `Akshayykadam/PixelBoard`）
 * **Backend Pipeline Selection（推理后端切换/回退）**：在现有 `PRIVATE_INFERENCE_AICORE` 与 `GBOARD_SERVER` 基础上，完善非 Pixel 设备在本地 AICore 不可用时自动/一键回退至 Google 云端推理的机制与状态提示。
@@ -74,12 +74,12 @@
    > 说明：`:extensions:extension:testDebugUnitTest` 中约 39 项上游默认配置断言（英文默认界面、默认关闭开关等）会因本 Fork 的个人备份默认值（`zh-Hant`、默认开启等）产生预期失败；`:patches:test`（271 项）、`lintDebug` 与 `assemble` 必须 100% 通过。
 5. **Release 与 Tag 发布规范**：
    * Morphe 客户端依赖 GitHub Release 产物进行实机测试，**每次同步或功能修改后都必须发布 Release**。
-   * **严禁打比上游超前的 Tag**：版本号严格跟随 `upstream` 当前最高正式版 Tag（如当前上游为 `v5.0.0` / Gboard `18.8.3`，本 Fork 亦使用 `v5.0.0`，禁止自行递增为 `v5.0.1` / `v5.1.0`）。
+   * **严禁打比上游超前的 Tag**：版本号严格跟随 `upstream` 当前最高正式版 Tag（如当前上游为 `v5.0.1` / Gboard `18.8.3`，本 Fork 亦使用 `v5.0.1`，禁止自行递增为 `v5.0.2` / `v5.1.0`）。
    * **同版本重发复用原 Tag**：若当前版本发现问题需修复重发，直接将原 Tag 强制指向最新 `main` 提交并强推以重新触发 Release 工作流：
      ```powershell
      git push origin main
-     git tag -f v5.0.0
-     git push -f origin v5.0.0
+     git tag -f v5.0.1
+     git push -f origin v5.0.1
      ```
 
 ---

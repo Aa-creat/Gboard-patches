@@ -36,7 +36,7 @@ public final class GboardEditingAccessPointsSettings {
     }
 
     static boolean defaultValue(String key) {
-        if (ENABLED.equals(key)) return true;
+        if (ENABLED.equals(key)) return false;
         if (SELECT_ALL_WHEN_UNSELECTED.equals(key)) return false;
         for (EditorAction action : EditorAction.values()) {
             if (key(action).equals(key)) return action.defaultEnabled;
