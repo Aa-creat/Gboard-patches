@@ -68,12 +68,6 @@ public final class GboardTopRowFloatingPanelRuntime {
     public interface PanelHost {
         PanelState loadPanelState(Context context);
 
-        void executeJavaScriptSlot(
-                InputMethodService service,
-                Context context,
-                int slotIndex,
-                SlotEntry slot);
-
         default void setPanelAutoClose(Context context, boolean autoClose) {
         }
 
@@ -96,34 +90,13 @@ public final class GboardTopRowFloatingPanelRuntime {
         public final String groupId;
         public final String displayText;
         public final String commitText;
-        public final boolean isJavaScript;
-        public final String scriptText;
-        public final int timeoutMs;
-        public final boolean autoUseAllInput;
 
-        public SlotEntry(int index, String displayText, String commitText,
-                boolean isJavaScript, String scriptText, int timeoutMs) {
-            this(index, DEFAULT_GROUP_ID, displayText, commitText, isJavaScript,
-                    scriptText, timeoutMs, false);
-        }
-
-        public SlotEntry(int index, String groupId, String displayText, String commitText,
-                boolean isJavaScript, String scriptText, int timeoutMs) {
-            this(index, groupId, displayText, commitText, isJavaScript, scriptText, timeoutMs,
-                    false);
-        }
-
-        public SlotEntry(int index, String groupId, String displayText, String commitText,
-                boolean isJavaScript, String scriptText, int timeoutMs, boolean autoUseAllInput) {
+        public SlotEntry(int index, String groupId, String displayText, String commitText) {
             this.index = index;
             this.groupId = groupId != null && !groupId.trim().isEmpty()
                     ? groupId.trim() : DEFAULT_GROUP_ID;
             this.displayText = displayText != null ? displayText : "";
             this.commitText = commitText != null ? commitText : "";
-            this.isJavaScript = isJavaScript;
-            this.scriptText = scriptText != null ? scriptText : "";
-            this.timeoutMs = timeoutMs;
-            this.autoUseAllInput = isJavaScript && autoUseAllInput;
         }
     }
 
@@ -460,8 +433,7 @@ public final class GboardTopRowFloatingPanelRuntime {
             EditorInfo expectedEditor,
             long expectedGeneration,
             boolean autoCloseNow,
-            SlotEntry slot,
-            PanelHost hostBridge) {
+            SlotEntry slot) {
         try {
             if (!isSessionStillValid(service, expectedEditor, expectedGeneration)) {
                 dismissNow();
@@ -472,11 +444,6 @@ public final class GboardTopRowFloatingPanelRuntime {
             }
             if (autoCloseNow) {
                 dismissNow();
-            }
-            if (slot.isJavaScript) {
-                Context context = clickedView != null ? clickedView.getContext() : service;
-                hostBridge.executeJavaScriptSlot(service, context, slot.index, slot);
-                return;
             }
             InputConnection connection = service.getCurrentInputConnection();
             if (connection != null && !slot.commitText.isEmpty()) {
@@ -1095,11 +1062,9 @@ public final class GboardTopRowFloatingPanelRuntime {
             tile.setMinimumHeight(dp(context, TILE_MIN_HEIGHT_DP));
             tile.setClickable(true);
             tile.setFocusable(false);
-            int bg = slot.isJavaScript ? palette.jsTileBackground : palette.tileBackground;
-            int stroke = slot.isJavaScript ? palette.jsTileStroke : palette.tileStroke;
             tile.setBackground(rippleBox(
-                    bg,
-                    stroke,
+                    palette.tileBackground,
+                    palette.tileStroke,
                     dp(context, 1),
                     dp(context, TILE_CORNER_RADIUS_DP),
                     palette.ripple));
@@ -1125,35 +1090,13 @@ public final class GboardTopRowFloatingPanelRuntime {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     Gravity.CENTER));
 
-            if (slot.isJavaScript) {
-                TextView jsBadge = new TextView(context);
-                jsBadge.setText("JS");
-                jsBadge.setTextColor(palette.jsBadgeText);
-                jsBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 7.5f);
-                jsBadge.setTypeface(Typeface.DEFAULT_BOLD);
-                jsBadge.setIncludeFontPadding(false);
-                jsBadge.setPadding(dp(context, 3), dp(context, 1),
-                        dp(context, 3), dp(context, 1));
-                jsBadge.setBackground(roundedBox(
-                        palette.jsBadgeBackground,
-                        Color.TRANSPARENT,
-                        0,
-                        dp(context, 4)));
-                FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        Gravity.TOP | Gravity.END);
-                tile.addView(jsBadge, badgeParams);
-            }
-
             tile.setOnClickListener(view -> handleSlotClick(
                     view,
                     service,
                     expectedEditor,
                     expectedGeneration,
                     autoClose,
-                    slot,
-                    hostBridge));
+                    slot));
             return tile;
         }
 

@@ -52,6 +52,20 @@ public final class GboardSnippetsSecondToolbarFailureBoundaryTest {
     }
 
     @Test
+    public void panelAcceptsOnlyPlainTextActions() {
+        GboardTopRowSwipeSettings.SlotText script = new GboardTopRowSwipeSettings.SlotText(
+                "Script", "not executed", true, "return 'script';", 1000);
+        GboardTopRowSwipeSettings.SlotText plainText =
+                new GboardTopRowSwipeSettings.SlotText("Text", "plain text");
+
+        Assert.assertNull(GboardTopRowPanelRuntime.plainTextSlotEntry(0, script));
+        GboardTopRowFloatingPanelRuntime.SlotEntry entry =
+                GboardTopRowPanelRuntime.plainTextSlotEntry(1, plainText);
+        Assert.assertNotNull(entry);
+        Assert.assertEquals("plain text", entry.commitText);
+    }
+
+    @Test
     public void enabledChecksFallBackToStockWhenContextFails() {
         Assert.assertFalse(GboardTopRowPanelRuntime.isToolbarPanelEnabled(broken));
         Assert.assertFalse(GboardTopRowPanelRuntime.isToolbarPanelEnabled(null));
@@ -84,5 +98,13 @@ public final class GboardSnippetsSecondToolbarFailureBoundaryTest {
     public void visibleCountWriteFailsClosedWhenContextIsBroken() {
         Assert.assertFalse(GboardSecondToolbarSettings.writeVisibleCount(broken, 7));
         Assert.assertFalse(GboardSecondToolbarSettings.writeVisibleCount(null, 0));
+    }
+
+    @Test
+    public void autoCloseWritesFailClosedWhenContextIsBroken() {
+        Assert.assertFalse(GboardSecondToolbarSettings.writeAutoCloseAfterTap(broken, true));
+        Assert.assertFalse(GboardSecondToolbarSettings.writeAutoCloseAfterTap(null, true));
+        Assert.assertFalse(GboardSecondToolbarSettings.applyAutoCloseFromKeyboard(broken, true));
+        Assert.assertFalse(GboardSecondToolbarSettings.applyAutoCloseFromKeyboard(null, false));
     }
 }

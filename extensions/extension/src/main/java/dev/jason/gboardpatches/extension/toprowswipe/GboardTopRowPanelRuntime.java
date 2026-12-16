@@ -62,18 +62,12 @@ public final class GboardTopRowPanelRuntime {
                         if (snapshot.actions != null) {
                             for (int index = 0; index < snapshot.actions.size(); index++) {
                                 GboardTopRowSwipeSettings.SlotText action = snapshot.actions.get(index);
-                                if (action == null) {
+                                GboardTopRowFloatingPanelRuntime.SlotEntry entry =
+                                        plainTextSlotEntry(index, action);
+                                if (entry == null) {
                                     continue;
                                 }
-                                entries.add(new GboardTopRowFloatingPanelRuntime.SlotEntry(
-                                        index,
-                                        action.groupId,
-                                        action.displayText,
-                                        action.commitText,
-                                        action.isJavaScript,
-                                        action.scriptText,
-                                        action.timeoutMs,
-                                        action.autoUseAllInput));
+                                entries.add(entry);
                             }
                         }
                         if (entries.isEmpty()) {
@@ -92,15 +86,6 @@ public final class GboardTopRowPanelRuntime {
                         return new GboardTopRowFloatingPanelRuntime.PanelState(
                                 false, true, List.of());
                     }
-                }
-
-                @Override
-                public void executeJavaScriptSlot(
-                        InputMethodService service,
-                        Context context,
-                        int slotIndex,
-                        GboardTopRowFloatingPanelRuntime.SlotEntry slot) {
-                    // QuickJS script execution is disabled in this offline fork.
                 }
 
                 @Override
@@ -166,6 +151,15 @@ public final class GboardTopRowPanelRuntime {
             logWarningSafely("Failed to read Snippets & Scripts runtime settings", failure);
             return null;
         }
+    }
+
+    static GboardTopRowFloatingPanelRuntime.SlotEntry plainTextSlotEntry(
+            int index, GboardTopRowSwipeSettings.SlotText action) {
+        if (action == null || action.isJavaScript) {
+            return null;
+        }
+        return new GboardTopRowFloatingPanelRuntime.SlotEntry(
+                index, action.groupId, action.displayText, action.commitText);
     }
 
     public static boolean isToolbarPanelEnabled(Context context) {
