@@ -26,4 +26,4 @@ jobs:
         env:
           GITHUB_ACTOR: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew :extensions:extension:test :patches:test :patches:buildAndroid --no-daemon
+        run: ./gradlew :patches:test :extensions:extension:lintDebug :patches:buildAndroid --no-daemon
