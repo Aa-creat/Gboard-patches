@@ -48,7 +48,7 @@ public final class GboardTopRowPanelAccessPointContribution {
             }
             if (snapshot.actions != null) {
                 for (GboardTopRowSwipeSettings.SlotText action : snapshot.actions) {
-                    if (action == null || !action.showInToolbar) {
+                    if (action == null || action.isJavaScript || !action.showInToolbar) {
                         continue;
                     }
                     String actionToken = GboardSnippetToolbarIcons.actionTokenForId(action.id);
@@ -112,7 +112,7 @@ public final class GboardTopRowPanelAccessPointContribution {
         }
         if (snapshot.actions != null) {
             for (GboardTopRowSwipeSettings.SlotText action : snapshot.actions) {
-                if (action == null || !action.showInToolbar) {
+                if (action == null || action.isJavaScript || !action.showInToolbar) {
                     continue;
                 }
                 try {
