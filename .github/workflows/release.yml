@@ -3,6 +3,8 @@ name: Release from tag
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
@@ -43,12 +45,6 @@ jobs:
         env:
           REPO_SLUG: ${{ github.repository }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
-          if (-not $tag.StartsWith("v")) {
-              throw "Release tag must start with 'v'."
-          }
-
-          $expectedVersion = $tag.Substring(1)
           $gradleText = Get-Content -LiteralPath "gradle.properties" -Raw
           $match = [regex]::Match($gradleText, '(?m)^\s*version\s*=\s*([^\r\n#]+?)\s*$')
           if (-not $match.Success) {
@@ -56,8 +52,17 @@ jobs:
           }
 
           $actualVersion = $match.Groups[1].Value.Trim()
-          if ($actualVersion -ne $expectedVersion) {
-              throw "Tag version '$expectedVersion' does not match gradle.properties version '$actualVersion'."
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+              $tag = $env:GITHUB_REF_NAME
+              if (-not $tag.StartsWith("v")) {
+                  throw "Release tag must start with 'v'."
+              }
+              $expectedVersion = $tag.Substring(1)
+              if ($actualVersion -ne $expectedVersion) {
+                  throw "Tag version '$expectedVersion' does not match gradle.properties version '$actualVersion'."
+              }
+          } else {
+              $tag = "v$actualVersion"
           }
 
           $bundle = Get-Content -LiteralPath "patches-bundle.json" -Raw | ConvertFrom-Json
@@ -75,6 +80,15 @@ jobs:
           }
 
           "version=$actualVersion" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Ensure release tag points to HEAD
+        if: github.ref_type != 'tag'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f "${{ steps.metadata.outputs.tag }}" HEAD
+          git push -f origin "refs/tags/${{ steps.metadata.outputs.tag }}"
 
       - name: Prepare release notes
         shell: pwsh
@@ -82,15 +96,15 @@ jobs:
           $bundle = Get-Content -LiteralPath "patches-bundle.json" -Raw | ConvertFrom-Json
           $notes = [string]$bundle.description
           if ([string]::IsNullOrWhiteSpace($notes)) {
-              $notes = "Public mirror release for $env:GITHUB_REF_NAME."
+              $notes = "Public mirror release for ${{ steps.metadata.outputs.tag }}."
           }
           Set-Content -LiteralPath "release-notes.md" -Value $notes -Encoding utf8
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ steps.metadata.outputs.tag }}
           body_path: release-notes.md
-          prerelease: ${{ contains(github.ref_name, '-dev.') }}
+          prerelease: ${{ contains(steps.metadata.outputs.tag, '-dev.') }}
           files: |
             patches/build/libs/patches-${{ steps.metadata.outputs.version }}.mpp
