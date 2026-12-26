@@ -296,7 +296,7 @@ internal object GboardVersionBindings {
 
     private companion object {
         const val AUTHORITATIVE_SOURCE_SHA256 =
-            "d61efb0e6ac9b2ef0147769805a15b0d94c6490b593839d6f28cffe7296d9874"
+            "16d6044eda9b26d78406a296ec083955c8bb95d2e6226bb865f661ce64f90c55"
         val BINDINGS_PATH = Path.of("src/main/resources/gboard/gboard-version-bindings.json")
         val BINDINGS_SCHEMA_PATH =
             Path.of("src/main/resources/gboard/gboard-version-bindings.schema.json")
