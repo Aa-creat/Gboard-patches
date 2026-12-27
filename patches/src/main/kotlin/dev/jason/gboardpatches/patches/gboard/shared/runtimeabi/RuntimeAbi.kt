@@ -159,6 +159,13 @@ internal enum class RuntimeCallId(internal val encodedAbi: String) {
     ZHUYIN_TRADITIONAL_SIMPLIFIED_TOGGLE_RUNTIME_MAYBE_TOGGLE("Ldev/jason/gboardpatches/extension/zhuyintoggle/GboardZhuyinTraditionalSimplifiedToggleRuntime;->maybeToggle(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z"),
     ZHUYIN_TRADITIONAL_SIMPLIFIED_TOGGLE_RUNTIME_PATCH_INCOMING_SOFT_KEY_METADATA("Ldev/jason/gboardpatches/extension/zhuyintoggle/GboardZhuyinTraditionalSimplifiedToggleRuntime;->patchIncomingSoftKeyMetadata(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
     ZHUYIN_TRADITIONAL_SIMPLIFIED_TOGGLE_RUNTIME_PATCH_POPUP_ACTION("Ldev/jason/gboardpatches/extension/zhuyintoggle/GboardZhuyinTraditionalSimplifiedToggleRuntime;->patchPopupAction(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
+    COVAL_BRIDGE_RUNTIME_ON_INPUT_STARTING("Ldev/jason/gboardpatches/extension/covalbridge/GboardCovalBridgeRuntime;->onInputStarting(Ljava/lang/Object;Landroid/view/inputmethod/EditorInfo;)V"),
+    COVAL_BRIDGE_RUNTIME_ON_INPUT_VIEW_STARTING("Ldev/jason/gboardpatches/extension/covalbridge/GboardCovalBridgeRuntime;->onInputViewStarting(Ljava/lang/Object;Landroid/view/inputmethod/EditorInfo;)V"),
+    COVAL_BRIDGE_RUNTIME_ON_INPUT_FINISHING("Ldev/jason/gboardpatches/extension/covalbridge/GboardCovalBridgeRuntime;->onInputFinishing(Ljava/lang/Object;)V"),
+    COVAL_BRIDGE_RUNTIME_ON_INPUT_VIEW_FINISHING("Ldev/jason/gboardpatches/extension/covalbridge/GboardCovalBridgeRuntime;->onInputViewFinishing(Ljava/lang/Object;)V"),
+    COVAL_BRIDGE_RUNTIME_ON_INPUT_WINDOW_HIDDEN("Ldev/jason/gboardpatches/extension/covalbridge/GboardCovalBridgeRuntime;->onInputWindowHidden(Ljava/lang/Object;)V"),
+    COVAL_BRIDGE_RUNTIME_ON_SERVICE_DESTROY("Ldev/jason/gboardpatches/extension/covalbridge/GboardCovalBridgeRuntime;->onServiceDestroy(Ljava/lang/Object;)V"),
+    COVAL_BRIDGE_RUNTIME_SHOULD_SHOW_INPUT_VIEW("Ldev/jason/gboardpatches/extension/covalbridge/GboardCovalBridgeRuntime;->shouldShowInputView(Z)Z"),
 }
 
 internal data class RuntimeAbi(
