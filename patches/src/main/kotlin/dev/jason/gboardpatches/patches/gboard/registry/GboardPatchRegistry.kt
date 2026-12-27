@@ -12,6 +12,9 @@ import app.morphe.patcher.patch.stringOption
 import java.io.File
 import dev.jason.gboardpatches.patches.gboard.features.font.gboardCustomFontBytecodePatch
 import dev.jason.gboardpatches.patches.gboard.features.font.gboardCustomFontFeatureMarkerPatch
+import dev.jason.gboardpatches.patches.gboard.features.covalbridge.gboardCovalBridgeFeatureMarkerPatch
+import dev.jason.gboardpatches.patches.gboard.features.covalbridge.gboardCovalBridgeLifecyclePatch
+import dev.jason.gboardpatches.patches.gboard.features.covalbridge.gboardCovalBridgeManifestPatch
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import dev.jason.gboardpatches.patches.gboard.features.accessibilitylayout.gboardAccessibilityLayoutFeatureMarkerPatch
@@ -573,7 +576,7 @@ val gboardCustomTopRowSwipePatch = gboardPublicResourcePatch(
     name = "Snippets & Scripts",
     description = "透過工具列懸浮面板輸入常用文字片段或執行 JavaScript 腳本\n" +
         "Insert saved text snippets or run JavaScript scripts from the toolbar floating panel.",
-    default = true
+    default = true,
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
 
@@ -591,7 +594,7 @@ val gboardSecondToolbarRowPatch = gboardPublicResourcePatch(
     name = "Second Toolbar Row",
     description = "新增常駐的第二排 Gboard 工具列按鈕，打字出現候選字時也不會消失\n" +
         "Keep a persistent second row of Gboard toolbar buttons visible even while typing.",
-    default = true
+    default = true,
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
 
@@ -901,6 +904,24 @@ val gboardSignatureBypassPatch = gboardPublicResourcePatch(
 }
 
 @Suppress("unused")
+val gboardCovalBridgePatch = gboardPublicResourcePatch(
+    featureId = "coval_bridge",
+    name = "Coval Synergy Bridge",
+    description = "零網路權限本機 Binder 橋接，支援與 Coval 跨端輸入法協同、四宮格快速配對與剪貼簿同步\n" +
+        "Zero-network local Binder bridge for Coval cross-device IME input, 4-grid quick pairing, and clipboard sync.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+    dependsOn(
+        gboardPatchesExtensionCarrierPatch,
+        gboardCovalBridgeFeatureMarkerPatch,
+        gboardCovalBridgeManifestPatch,
+        gboardCovalBridgeLifecyclePatch,
+        gboardAccessPointContributionsPatch,
+    )
+}
+
+@Suppress("unused")
 val gboardCustomFontPatch = gboardPublicResourcePatch(
     featureId = "custom_font",
     name = "Custom Font & Modern Emoji",
@@ -1027,6 +1048,7 @@ object GboardPublishedPatchCatalog {
         gboardLatinGlobeKeyIgnoreIntervalPatch,
         gboardZhuyinBottomRowWeightPatch,
         gboardPackageRenamePatch,
+        gboardCovalBridgePatch,
         gboardSignatureBypassPatch,
     ).filterTo(linkedSetOf()) { patch -> patch.name != null }
 
