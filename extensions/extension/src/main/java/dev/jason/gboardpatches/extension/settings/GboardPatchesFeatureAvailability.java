@@ -89,6 +89,8 @@ public final class GboardPatchesFeatureAvailability {
             "dev.jason.gboardpatches.feature.show_all_emoji";
 
     public static final String FEATURE_LANGUAGE_MODELS = "dev.jason.gboardpatches.feature.language_models";
+    public static final String FEATURE_COVAL_BRIDGE =
+            "dev.jason.gboardpatches.feature.coval_bridge";
 
     private static final String TAG = "GboardPatches";
 
