@@ -232,7 +232,7 @@ final class GboardCovalClipboardBridge {
         File targetFile = null;
         boolean pfdOwnedByStream = false;
         try {
-            File imageDir = new File(appContext.getCacheDir(), CLIPBOARD_IMAGE_DIR);
+            File imageDir = new File(appContext.getFilesDir(), CLIPBOARD_IMAGE_DIR);
             if (!imageDir.exists() && !imageDir.mkdirs()) {
                 return null;
             }
@@ -252,7 +252,13 @@ final class GboardCovalClipboardBridge {
                 return null;
             }
             evictIncomingImagesLru(imageDir);
-            return buildFileProviderUri(targetFile);
+            Uri uri = buildFileProviderUri(targetFile);
+            if (uri == null) {
+                Log.w(TAG, LOG_PREFIX + "buildFileProviderUri returned null for " + targetFile.getAbsolutePath());
+                //noinspection ResultOfMethodCallIgnored
+                targetFile.delete();
+            }
+            return uri;
         } catch (Throwable failure) {
             Log.w(TAG, LOG_PREFIX + "writeRemoteImageToCache failed", failure);
             if (targetFile != null && targetFile.exists()) {
