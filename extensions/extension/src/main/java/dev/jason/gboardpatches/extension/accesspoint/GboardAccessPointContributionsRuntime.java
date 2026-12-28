@@ -14,6 +14,7 @@ import dev.jason.gboardpatches.extension.settings.GboardPatchesFeatureAvailabili
 import dev.jason.gboardpatches.extension.settings.GboardUnlockRestart;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowPanelAccessPointContribution;
 import dev.jason.gboardpatches.extension.websearch.GboardFloatingWebSearchAccessPointContribution;
+import dev.jason.gboardpatches.extension.covalbridge.GboardCovalBridgeAccessPointContribution;
 
 public final class GboardAccessPointContributionsRuntime {
     private static final String TAG = "GboardPatches";
@@ -70,6 +71,14 @@ public final class GboardAccessPointContributionsRuntime {
         } catch (Throwable failure) {
             logFailure("Second Toolbar catalog contribution failed", failure);
         }
+        try {
+            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_COVAL_BRIDGE)) {
+                result = GboardCovalBridgeAccessPointContribution.INSTANCE
+                        .extendOrderCatalog(context, result);
+            }
+        } catch (Throwable failure) {
+            logFailure("Coval Bridge catalog contribution failed", failure);
+        }
         return result;
     }
 
@@ -123,6 +132,13 @@ public final class GboardAccessPointContributionsRuntime {
             }
         } catch (Throwable failure) {
             logFailure("Second Toolbar controller contribution failed", failure);
+        }
+        try {
+            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_COVAL_BRIDGE)) {
+                GboardCovalBridgeAccessPointContribution.INSTANCE.register(controller, context);
+            }
+        } catch (Throwable failure) {
+            logFailure("Coval Bridge controller contribution failed", failure);
         }
     }
 

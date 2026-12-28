@@ -640,6 +640,7 @@ class GboardPortProductCatalogContractTest {
             "clipboard_custom_character_limit" to "version-sensitive",
             "clipboard_enhancements" to "version-sensitive",
             "close_proactive_suggestions" to "version-sensitive",
+            "coval_bridge" to "version-neutral-extension",
             "custom_font" to "version-neutral-extension",
             "translate_limit" to "version-neutral-extension",
             "undo_unlimited" to "version-neutral-extension",
