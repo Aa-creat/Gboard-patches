@@ -28,17 +28,17 @@
 * **挂载点**：`GboardPatchRegistry.kt`、`RuntimeAbi.kt` (`CUSTOM_FONT_RUNTIME_*`)、`GboardKeyboardLayoutSettingsGroupFeature.java`、`GboardFlagStoreColdStartInitializer.java`
 
 ### Coval Synergy Bridge (`coval_bridge`)
-面向 `Aa-creat/coval` 的零网络本机 Android Binder 协同桥接，在不切换默认输入法且不向 Gboard 引入任何网络能力的前提下，提供跨屏直输与真后台双向剪贴板（含大图 PFD 传输）能力；默认关闭（`default = false`），由用户在「更多设置」或四宫格快捷菜单 `+1` 入口按需启用与配对。
+面向 `Aa-creat/coval` 的零网络本机 Android Binder 协同桥接，在不切换默认输入法且不向 Gboard 引入任何网络能力的前提下，提供跨屏直输与真后台双向剪贴板（含大图 PFD 传输）能力；补丁默认不勾选（`default = false`），勾选打入后运行时 `KEY_ENABLED` 默认 `true`，但在未完成配对前保持空闲，由用户在「更多设置」或四宫格快捷菜单 `+1` 入口按需启用与配对。
 * **安全与隐私红线**：
   * 仅作为 Bound Client 绑定 `dev.coval.app/.ime.CovalGboardBridgeService`，**零网络权限、零网络库、零新增 `<service>` / `<receiver>` / `<provider>` / `<activity>`**，Manifest 仅通过 `GboardCovalBridgeManifestPatch.kt` 幂等追加 `<queries><package android:name="dev.coval.app" /></queries>`。
   * 入站与出站均强制校验单签名者实时 SHA-256 证书钉扎（`GboardCovalBridgeSecurity`），配对采用 Coval 前台确认的双向点击流程（零自批漏洞）；四层本地隐私门禁保护锁屏、无痕剪贴板、应用黑名单与密码框。
-* **补丁与契约测试**：`patches/.../features/covalbridge/`（`GboardCovalBridgePatch.kt`、`GboardCovalBridgeFeatureMarkerPatch.kt`、`GboardCovalBridgeManifestPatch.kt`、`GboardCovalBridgeLifecyclePatch.kt`、`GboardCovalBridgeTargets.kt`）与 `patches/src/test/.../covalbridge/GboardCovalBridgePatchContractTest.kt`
+* **补丁与契约测试**：`patches/.../features/covalbridge/`（`GboardCovalBridgeFeatureMarkerPatch.kt`、`GboardCovalBridgeManifestPatch.kt`、`GboardCovalBridgeLifecyclePatch.kt`、`GboardCovalBridgeTargets.kt`，公开补丁 `gboardCovalBridgePatch` 定义于 `GboardPatchRegistry.kt`）与 `patches/src/test/.../covalbridge/GboardCovalBridgePatchContractTest.kt`
 * **运行时、入口与设置**：`extensions/.../extension/covalbridge/`（`GboardCovalBridgeContract.java`、`GboardCovalBridgeSettings.java`、`GboardCovalBridgeSecurity.java`、`GboardCovalBridgeRuntime.java`、`GboardCovalClipboardBridge.java`、`GboardCovalBridgeAccessPointContribution.java`、`GboardCovalBridgeSettingsFeature.java`、`GboardCovalBridgeStrings.java`）
-* **挂载点**：`GboardPatchRegistry.kt`、`RuntimeAbi.kt`（`COVAL_BRIDGE_*`）、`GboardMoreSettingsGroupFeature.java`、`GboardAccessPointContributionsRuntime.java`、`GboardPatchesFeatureAvailability.java`（`FEATURE_COVAL_BRIDGE`）、`patches-list.json`、`gboard-port-product-catalog.json`（含 `.sha256`）与 `GboardPortProductCatalogContractTest.kt`
+* **挂载点**：`GboardPatchRegistry.kt`、`RuntimeAbi.kt`（`COVAL_BRIDGE_RUNTIME_*`）、`GboardMoreSettingsGroupFeature.java`、`GboardAccessPointContributionsRuntime.java`、`GboardPatchesFeatureAvailability.java`（`FEATURE_COVAL_BRIDGE`）、`patches-list.json`、`gboard-port-product-catalog.json`（含 `.sha256`）与 `GboardPortProductCatalogContractTest.kt`
 
 ### 定制默认设置（对齐个人备份）
 首次安装/无配置时的默认值已按个人备份固化在 `extensions/.../extension/` 各 `*Settings.java` 中：
-* **核心功能**：自定义字体默认开启（`emoji_only`）；语言模型默认关闭（开启后各模型默认预设 `pixel_20261027`）；设置界面语言默认 `zh-Hant`；默认启用工具栏数量控制（6 项）、无障碍布局、强制分割键盘、关闭主动建议按钮、空格键光标触控板、蓝牙麦克风覆盖、高级语音（`advanced`）与繁中标点、手动隐身模式、英文长按快捷（快捷操作置于首位 `first`）/上滑大写、拉丁地球键忽略间隔 `100ms`、现代按键触感（按键震动强度控制）；悬浮网页搜索默认开启且初始高度 `50%`；工具栏编辑按钮（`Toolbar Editing Buttons`）、常用片段（`Snippets`）与 Coval Synergy Bridge（`coval_bridge`）默认关闭（与磨砂玻璃、圆角键盘、第二排工具列、简化计算器、下拉收起键盘、空格键 Logo、注音底排权重保持默认关闭）。
+* **核心功能**：自定义字体默认开启（`emoji_only`）；语言模型默认关闭（开启后各模型默认预设 `pixel_20261027`）；设置界面语言默认 `zh-Hant`；默认启用工具栏数量控制（6 项）、无障碍布局、强制分割键盘、关闭主动建议按钮、空格键光标触控板、蓝牙麦克风覆盖、高级语音（`advanced`）与繁中标点、手动隐身模式、英文长按快捷（快捷操作置于首位 `first`）/上滑大写、拉丁地球键忽略间隔 `100ms`、现代按键触感（按键震动强度控制）；悬浮网页搜索默认开启且初始高度 `50%`；工具栏编辑按钮（`Toolbar Editing Buttons`）与常用片段（`Snippets`）默认关闭（与磨砂玻璃、圆角键盘、第二排工具列、简化计算器、下拉收起键盘、空格键 Logo、注音底排权重保持默认关闭）；Coval Synergy Bridge（`coval_bridge`）补丁默认不勾选（`default = false`），勾选打入后运行时 `KEY_ENABLED` 默认 `true` 并在未配对前保持空闲。
 * **剪贴板与 OCR**：剪贴板默认开启、3 列显示、关闭倒计时与序号、保留上限 `100` 条、自定义保留时长 `1440` 分钟（24h）、单条字数上限 `100,000`；OCR 默认引擎 `chinese`。
 * **AI 写作工具**：默认开启（全键盘适用），默认后端 `GBOARD_SERVER`（保留本地 AICore 不可用时自动回退至服务端开关默认开启）。
 
