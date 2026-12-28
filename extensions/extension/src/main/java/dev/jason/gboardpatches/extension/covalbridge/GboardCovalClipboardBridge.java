@@ -19,6 +19,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
@@ -251,13 +252,15 @@ final class GboardCovalClipboardBridge {
                 targetFile.delete();
                 return null;
             }
-            evictIncomingImagesLru(imageDir);
             Uri uri = buildFileProviderUri(targetFile);
             if (uri == null) {
                 Log.w(TAG, LOG_PREFIX + "buildFileProviderUri returned null for " + targetFile.getAbsolutePath());
-                //noinspection ResultOfMethodCallIgnored
-                targetFile.delete();
+                if (!targetFile.delete()) {
+                    Log.w(TAG, LOG_PREFIX + "failed to delete unmapped clipboard image: " + targetFile.getAbsolutePath());
+                }
+                return null;
             }
+            evictIncomingImagesLru(imageDir, targetFile);
             return uri;
         } catch (Throwable failure) {
             Log.w(TAG, LOG_PREFIX + "writeRemoteImageToCache failed", failure);
@@ -324,21 +327,37 @@ final class GboardCovalClipboardBridge {
     }
 
     private Uri invokeGetUriForFileHierarchy(String className, String authority, File file) {
+        Class<?> current;
         try {
-            Class<?> current = Class.forName(className, false, appContext.getClassLoader());
-            while (current != null && current != Object.class) {
-                Method target = findGetUriForFileMethod(current);
-                if (target != null) {
+            current = Class.forName(className, false, appContext.getClassLoader());
+        } catch (Throwable ignored) {
+            return null;
+        }
+        while (current != null && current != Object.class) {
+            Method target = findGetUriForFileMethod(current);
+            if (target != null) {
+                try {
                     target.setAccessible(true);
                     Object result = target.invoke(null, appContext, authority, file);
                     if (result instanceof Uri uri) {
                         return uri;
                     }
+                } catch (InvocationTargetException e) {
+                    Throwable cause = e.getCause() != null ? e.getCause() : e;
+                    Log.w(
+                            TAG,
+                            LOG_PREFIX + "FileProvider getUriForFile failed on "
+                                    + current.getName() + " for authority=" + authority,
+                            cause);
+                } catch (Throwable failure) {
+                    Log.w(
+                            TAG,
+                            LOG_PREFIX + "FileProvider reflection failed on "
+                                    + current.getName() + " for authority=" + authority,
+                            failure);
                 }
-                current = current.getSuperclass();
             }
-        } catch (Throwable ignored) {
-            // Try next candidate class.
+            current = current.getSuperclass();
         }
         return null;
     }
@@ -353,8 +372,12 @@ final class GboardCovalClipboardBridge {
         } catch (NoSuchMethodException ignored) {
             // Fall through to signature scan for R8-obfuscated method names.
         }
+        Method nonPublicMatch = null;
         for (Method method : clazz.getDeclaredMethods()) {
-            if (!Modifier.isStatic(method.getModifiers()) || method.getReturnType() != Uri.class) {
+            if (method.isSynthetic()
+                    || method.isBridge()
+                    || !Modifier.isStatic(method.getModifiers())
+                    || method.getReturnType() != Uri.class) {
                 continue;
             }
             Class<?>[] params = method.getParameterTypes();
@@ -362,10 +385,15 @@ final class GboardCovalClipboardBridge {
                     && params[0] == Context.class
                     && params[1] == String.class
                     && params[2] == File.class) {
-                return method;
+                if (Modifier.isPublic(method.getModifiers())) {
+                    return method;
+                }
+                if (nonPublicMatch == null) {
+                    nonPublicMatch = method;
+                }
             }
         }
-        return null;
+        return nonPublicMatch;
     }
 
     private String resolveFileProviderAuthority() {
@@ -401,7 +429,7 @@ final class GboardCovalClipboardBridge {
                     if (lowerAuth.contains("swissarmyknife") || lowerAuth.contains("inputaction")) {
                         continue;
                     }
-                    if (lowerAuth.endsWith(".fileprovider")) {
+                    if (preferred == null && lowerAuth.endsWith(".fileprovider")) {
                         preferred = provider;
                     } else if (fallback == null) {
                         fallback = provider;
@@ -511,7 +539,7 @@ final class GboardCovalClipboardBridge {
         return total;
     }
 
-    private static void evictIncomingImagesLru(File imageDir) {
+    private static void evictIncomingImagesLru(File imageDir, File protectedFile) {
         File[] files = imageDir.listFiles(
                 (dir, name) -> name != null && name.startsWith(INCOMING_IMAGE_PREFIX));
         if (files == null || files.length == 0) {
@@ -526,6 +554,9 @@ final class GboardCovalClipboardBridge {
         for (File f : files) {
             if (remaining <= MAX_INCOMING_FILES && totalBytes <= MAX_INCOMING_BYTES) {
                 break;
+            }
+            if (f.equals(protectedFile)) {
+                continue;
             }
             long len = f.length();
             if (f.delete()) {
