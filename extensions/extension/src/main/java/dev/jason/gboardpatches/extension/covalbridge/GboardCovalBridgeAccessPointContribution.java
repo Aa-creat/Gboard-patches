@@ -174,9 +174,12 @@ public final class GboardCovalBridgeAccessPointContribution {
             if (context == null) {
                 return;
             }
-            if (GboardCovalBridgeSettings.isPaired(context)
-                    && GboardCovalBridgeRuntime.isConnected()) {
-                GboardCovalBridgeRuntime.resetBackoffAndReconnect(context);
+            if (GboardCovalBridgeSettings.isPaired(context)) {
+                if (GboardCovalBridgeRuntime.isConnected()) {
+                    GboardCovalBridgeRuntime.notifyConnectedStatus(context);
+                } else {
+                    GboardCovalBridgeRuntime.resetBackoffAndReconnect(context);
+                }
             } else {
                 GboardCovalBridgeRuntime.triggerPairingFromUi(context);
             }

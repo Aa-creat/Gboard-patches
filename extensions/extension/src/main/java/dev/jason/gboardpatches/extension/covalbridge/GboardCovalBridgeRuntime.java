@@ -63,9 +63,12 @@ public final class GboardCovalBridgeRuntime {
     private static volatile long hideSoftInputUntilMonoMs;
     private static volatile String lastPairingSas;
 
+    private static final long PAIRING_TIMEOUT_MS = 65_000L;
+
     private static final AtomicInteger bindingDiedAttempts = new AtomicInteger(0);
     private static final AtomicLong nextBindAllowedMonoMs = new AtomicLong(0L);
     private static final AtomicBoolean pairingInFlight = new AtomicBoolean(false);
+    private static final AtomicLong pairingStartedMonoMs = new AtomicLong(0L);
 
     private static GboardCovalClipboardBridge clipboardBridge;
     private static ExecutorService ioExecutor;
@@ -87,6 +90,7 @@ public final class GboardCovalBridgeRuntime {
             remoteHost = null;
             negotiatedProtoVersion = 0;
             hideSoftInputUntilMonoMs = 0L;
+            clearPairingInFlight();
         }
 
         @Override
@@ -94,6 +98,7 @@ public final class GboardCovalBridgeRuntime {
             remoteHost = null;
             negotiatedProtoVersion = 0;
             hideSoftInputUntilMonoMs = 0L;
+            clearPairingInFlight();
             unbindQuietly();
             int attempt = bindingDiedAttempts.getAndIncrement();
             if (attempt < BINDING_DIED_BACKOFF_MS.length) {
@@ -236,6 +241,14 @@ public final class GboardCovalBridgeRuntime {
         }
     }
 
+    public static void notifyConnectedStatus(Context context) {
+        if (context == null) {
+            return;
+        }
+        ensureInitialized(context);
+        showToast(appContext, "Coval Synergy Bridge connected");
+    }
+
     public static void disconnectAndUnpair(Context context) {
         if (context == null) {
             return;
@@ -248,7 +261,13 @@ public final class GboardCovalBridgeRuntime {
         GboardCovalBridgeSettings.clearPairing(appContext);
         hideSoftInputUntilMonoMs = 0L;
         lastPairingSas = null;
+        clearPairingInFlight();
         unbindQuietly();
+    }
+
+    private static void clearPairingInFlight() {
+        pairingInFlight.set(false);
+        pairingStartedMonoMs.set(0L);
     }
 
     /**
@@ -275,16 +294,28 @@ public final class GboardCovalBridgeRuntime {
             showToast(ctx, "Coval app (dev.coval.app) not installed or invalid signature");
             return;
         }
+        long nowMono = SystemClock.elapsedRealtime();
+        long startedAt = pairingStartedMonoMs.get();
+        if (pairingInFlight.get() && startedAt > 0L && (nowMono - startedAt) >= PAIRING_TIMEOUT_MS) {
+            clearPairingInFlight();
+        }
         if (!pairingInFlight.compareAndSet(false, true)) {
-            showToast(ctx, "Coval pairing already in progress");
+            String sas = lastPairingSas;
+            if (sas != null) {
+                showToast(ctx, "Coval pairing code: " + sas + " — confirm in Coval");
+            } else {
+                showToast(ctx, "Coval pairing already in progress");
+            }
             return;
         }
+        pairingStartedMonoMs.set(nowMono);
 
         bindingDiedAttempts.set(0);
         nextBindAllowedMonoMs.set(0L);
         maybeBindIfAllowed(ctx, true);
 
         enqueueIo(() -> {
+            boolean awaitingApproval = false;
             try {
                 IBinder host = waitForHostBinder(2_500L);
                 if (host == null) {
@@ -316,6 +347,7 @@ public final class GboardCovalBridgeRuntime {
                     String sas = GboardCovalBridgeSecurity.computeSas4Digits(
                             clientNonce, hostNonce, covalCert);
                     lastPairingSas = sas;
+                    awaitingApproval = true;
                     if (sas != null) {
                         showToast(ctx, "Coval pairing code: " + sas + " — confirm in Coval");
                     }
@@ -327,7 +359,9 @@ public final class GboardCovalBridgeRuntime {
                 Log.w(TAG, LOG_PREFIX + "pairing handshake failed", failure);
                 showToast(ctx, "Coval pairing failed");
             } finally {
-                pairingInFlight.set(false);
+                if (!awaitingApproval) {
+                    clearPairingInFlight();
+                }
             }
         });
     }
@@ -357,7 +391,17 @@ public final class GboardCovalBridgeRuntime {
                             thread.setDaemon(true);
                             return thread;
                         },
-                        new ThreadPoolExecutor.DiscardOldestPolicy());
+                        (rejected, executor) -> {
+                            if (executor.isShutdown()) {
+                                releaseIfResourceRunnable(rejected);
+                                return;
+                            }
+                            Runnable dropped = executor.getQueue().poll();
+                            releaseIfResourceRunnable(dropped);
+                            if (!executor.getQueue().offer(rejected)) {
+                                releaseIfResourceRunnable(rejected);
+                            }
+                        });
             }
             if (clipboardBridge == null) {
                 clipboardBridge = new GboardCovalClipboardBridge(
@@ -366,6 +410,11 @@ public final class GboardCovalBridgeRuntime {
                             @Override
                             public boolean isPrivacyBlockedForClipboard() {
                                 return isPrivacyGateBlocked(activeEditorInfo, true);
+                            }
+
+                            @Override
+                            public void runOnBackground(Runnable task) {
+                                enqueueIo(task);
                             }
 
                             @Override
@@ -404,6 +453,11 @@ public final class GboardCovalBridgeRuntime {
             if (bound && remoteHost != null && remoteHost.isBinderAlive()) {
                 return;
             }
+            if (GboardCovalBridgeSettings.isPaired(context)
+                    && !pairingInFlight.get()
+                    && !verifyOutboundPinnedHost(context)) {
+                return;
+            }
             long now = SystemClock.elapsedRealtime();
             if (!force && now < nextBindAllowedMonoMs.get()) {
                 return;
@@ -416,9 +470,6 @@ public final class GboardCovalBridgeRuntime {
                 boolean ok = context.bindService(
                         intent, SERVICE_CONNECTION, Context.BIND_AUTO_CREATE);
                 bound = ok;
-                if (!ok) {
-                    context.unbindService(SERVICE_CONNECTION);
-                }
             } catch (Throwable failure) {
                 bound = false;
                 Log.w(TAG, LOG_PREFIX + "bindService failed", failure);
@@ -455,13 +506,43 @@ public final class GboardCovalBridgeRuntime {
     }
 
     private static void enqueueIo(Runnable task) {
-        ExecutorService executor = ioExecutor;
-        if (executor != null && task != null) {
-            try {
-                executor.execute(task);
-            } catch (Throwable ignored) {
-            }
+        if (task == null) {
+            return;
         }
+        ExecutorService executor = ioExecutor;
+        if (executor == null) {
+            releaseIfResourceRunnable(task);
+            return;
+        }
+        try {
+            executor.execute(task);
+        } catch (Throwable ignored) {
+            releaseIfResourceRunnable(task);
+        }
+    }
+
+    private static void releaseIfResourceRunnable(Runnable task) {
+        if (task instanceof ResourceRunnable resourceTask) {
+            resourceTask.releaseOnDrop();
+        }
+    }
+
+    private static boolean verifyOutboundPinnedHost(Context ctx) {
+        if (ctx == null || !GboardCovalBridgeSettings.isPaired(ctx)) {
+            return false;
+        }
+        if (GboardCovalBridgeSecurity.verifyPinnedHostInstalled(ctx)) {
+            return true;
+        }
+        if (GboardCovalBridgeSecurity.isPinnedHostCertMismatched(ctx)) {
+            Log.w(TAG, LOG_PREFIX + "Pinned host certificate mismatch; clearing pairing");
+            GboardCovalBridgeSettings.clearPairing(ctx);
+        }
+        remoteHost = null;
+        negotiatedProtoVersion = 0;
+        hideSoftInputUntilMonoMs = 0L;
+        unbindQuietly();
+        return false;
     }
 
     private static void performHandshakeAndRegister(IBinder host) {
@@ -493,7 +574,7 @@ public final class GboardCovalBridgeRuntime {
             reply.recycle();
         }
 
-        if (!GboardCovalBridgeSettings.isPaired(ctx)) {
+        if (!verifyOutboundPinnedHost(ctx)) {
             return;
         }
 
@@ -523,6 +604,9 @@ public final class GboardCovalBridgeRuntime {
         final int imeOptions = editorInfo != null ? editorInfo.imeOptions : 0;
         final boolean privacyBlocked = isPrivacyGateBlocked(editorInfo, false);
         enqueueIo(() -> {
+            if (!verifyOutboundPinnedHost(ctx)) {
+                return;
+            }
             IBinder host = remoteHost;
             if (host == null || !host.isBinderAlive()) {
                 return;
@@ -547,6 +631,9 @@ public final class GboardCovalBridgeRuntime {
     }
 
     private static void pushLocalTextToHost(String text, long timestampMs) {
+        if (!verifyOutboundPinnedHost(appContext)) {
+            return;
+        }
         IBinder host = remoteHost;
         if (host == null || !host.isBinderAlive()) {
             return;
@@ -569,6 +656,9 @@ public final class GboardCovalBridgeRuntime {
 
     private static void pushLocalImageToHost(
             String mimeType, ParcelFileDescriptor pfd, long sizeBytes, long timestampMs) {
+        if (!verifyOutboundPinnedHost(appContext)) {
+            return;
+        }
         IBinder host = remoteHost;
         if (host == null || !host.isBinderAlive() || pfd == null) {
             return;
@@ -620,8 +710,8 @@ public final class GboardCovalBridgeRuntime {
         } catch (Throwable ignored) {
         }
 
-        // Layer 2: Manual incognito active (clipboard path always blocked; IME path blocked if
-        // incognito + no-personalized-learning).
+        // Layer 2: Manual incognito & IME_FLAG_NO_PERSONALIZED_LEARNING block clipboard sync
+        // only; IME typing remains allowed in incognito tabs (still governed by Layers 1/3/4).
         try {
             if (isClipboardPath && GboardManualIncognitoRuntime.applyIncognitoPredicate(false)) {
                 return true;
@@ -941,16 +1031,20 @@ public final class GboardCovalBridgeRuntime {
                     String textFallback = data.readString();
                     long clipSeq = data.readLong();
                     ParcelFileDescriptor pfd = readParcelFileDescriptor(data);
-                    enqueueIo(() -> {
-                        Uri uri = null;
-                        if (pfd != null && clipboardBridge != null) {
-                            uri = clipboardBridge.writeRemoteImageToCache(pfd, mimeType, clipSeq);
-                        } else {
-                            GboardCovalClipboardBridge.closeQuietly(pfd);
+                    enqueueIo(new PfdTask(pfd) {
+                        @Override
+                        protected void runWithPfd(ParcelFileDescriptor ownedPfd) {
+                            Uri uri = null;
+                            if (ownedPfd != null && clipboardBridge != null) {
+                                uri = clipboardBridge.writeRemoteImageToCache(
+                                        ownedPfd, mimeType, clipSeq);
+                            } else {
+                                GboardCovalClipboardBridge.closeQuietly(ownedPfd);
+                            }
+                            final Uri finalUri = uri;
+                            MAIN_HANDLER.post(() -> executePasteWithFallback(
+                                    mimeType, textFallback, finalUri));
                         }
-                        final Uri finalUri = uri;
-                        MAIN_HANDLER.post(
-                                () -> executePasteWithFallback(mimeType, textFallback, finalUri));
                     });
                     writeOk(reply);
                     return true;
@@ -971,7 +1065,12 @@ public final class GboardCovalBridgeRuntime {
                     ParcelFileDescriptor pfd = readParcelFileDescriptor(data);
                     if (GboardCovalBridgeSettings.isClipboardSyncEnabled(ctx)
                             && clipboardBridge != null) {
-                        enqueueIo(() -> clipboardBridge.applyRemoteImageClip(pfd, mimeType, clipSeq));
+                        enqueueIo(new PfdTask(pfd) {
+                            @Override
+                            protected void runWithPfd(ParcelFileDescriptor ownedPfd) {
+                                clipboardBridge.applyRemoteImageClip(ownedPfd, mimeType, clipSeq);
+                            }
+                        });
                     } else {
                         GboardCovalClipboardBridge.closeQuietly(pfd);
                     }
@@ -1041,6 +1140,7 @@ public final class GboardCovalBridgeRuntime {
             }
             data.enforceInterface(GboardCovalBridgeContract.DESCRIPTOR_PAIR_CALLBACK);
             if (code == GboardCovalBridgeContract.PAIR_CB_ON_APPROVED) {
+                clearPairingInFlight();
                 boolean saved = GboardCovalBridgeSettings.savePairing(
                         context,
                         GboardCovalBridgeContract.COVAL_PACKAGE_NAME,
@@ -1055,11 +1155,41 @@ public final class GboardCovalBridgeRuntime {
                 return true;
             }
             if (code == GboardCovalBridgeContract.PAIR_CB_ON_REJECTED) {
+                clearPairingInFlight();
                 lastPairingSas = null;
                 showToast(context, "Coval pairing cancelled");
                 return true;
             }
             return super.onTransact(code, data, reply, flags);
         }
+    }
+
+    private interface ResourceRunnable extends Runnable {
+        void releaseOnDrop();
+    }
+
+    private abstract static class PfdTask implements ResourceRunnable {
+        private final ParcelFileDescriptor pfd;
+        private final AtomicBoolean claimed = new AtomicBoolean(false);
+
+        PfdTask(ParcelFileDescriptor pfd) {
+            this.pfd = pfd;
+        }
+
+        @Override
+        public final void run() {
+            if (claimed.compareAndSet(false, true)) {
+                runWithPfd(pfd);
+            }
+        }
+
+        @Override
+        public final void releaseOnDrop() {
+            if (claimed.compareAndSet(false, true)) {
+                GboardCovalClipboardBridge.closeQuietly(pfd);
+            }
+        }
+
+        protected abstract void runWithPfd(ParcelFileDescriptor ownedPfd);
     }
 }

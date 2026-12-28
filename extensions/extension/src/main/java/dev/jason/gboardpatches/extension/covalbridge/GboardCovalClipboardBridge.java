@@ -15,7 +15,6 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -46,6 +45,8 @@ final class GboardCovalClipboardBridge {
 
     interface OutgoingHandler {
         boolean isPrivacyBlockedForClipboard();
+
+        void runOnBackground(Runnable task);
 
         void sendLocalText(String text, long timestampMs);
 
@@ -126,9 +127,18 @@ final class GboardCovalClipboardBridge {
             }
 
             Uri uri = item.getUri();
-            if (uri != null && isImageClip(description, uri)) {
-                handleOutgoingImage(description, uri);
-                return;
+            if (uri != null && "content".equalsIgnoreCase(uri.getScheme())) {
+                ContentResolver resolver = appContext.getContentResolver();
+                String imageMime = resolver != null
+                        ? resolveImageMime(resolver, description, uri)
+                        : null;
+                if (imageMime != null) {
+                    final Uri targetUri = uri;
+                    final String targetMime = imageMime;
+                    outgoingHandler.runOnBackground(
+                            () -> handleOutgoingImage(targetUri, targetMime));
+                    return;
+                }
             }
 
             CharSequence text = item.coerceToText(appContext);
@@ -150,13 +160,9 @@ final class GboardCovalClipboardBridge {
         }
     }
 
-    private void handleOutgoingImage(ClipDescription description, Uri uri) {
+    private void handleOutgoingImage(Uri uri, String mimeType) {
         ContentResolver resolver = appContext.getContentResolver();
-        if (resolver == null) {
-            return;
-        }
-        String mimeType = resolveImageMime(resolver, description, uri);
-        if (mimeType == null) {
+        if (resolver == null || mimeType == null) {
             return;
         }
 
@@ -222,6 +228,7 @@ final class GboardCovalClipboardBridge {
             return null;
         }
         File targetFile = null;
+        boolean pfdOwnedByStream = false;
         try {
             File imageDir = new File(appContext.getCacheDir(), CLIPBOARD_IMAGE_DIR);
             if (!imageDir.exists() && !imageDir.mkdirs()) {
@@ -231,6 +238,7 @@ final class GboardCovalClipboardBridge {
             targetFile = new File(
                     imageDir,
                     INCOMING_IMAGE_PREFIX + System.currentTimeMillis() + "_" + clipSeq + "." + ext);
+            pfdOwnedByStream = true;
             long copied = copyPfdToFileBounded(
                     pfd,
                     targetFile,
@@ -251,7 +259,9 @@ final class GboardCovalClipboardBridge {
             }
             return null;
         } finally {
-            closeQuietly(pfd);
+            if (!pfdOwnedByStream) {
+                closeQuietly(pfd);
+            }
         }
     }
 
@@ -364,17 +374,6 @@ final class GboardCovalClipboardBridge {
         return extras.getBoolean(EXTRA_IS_SENSITIVE, false);
     }
 
-    private static boolean isImageClip(ClipDescription description, Uri uri) {
-        if (description != null) {
-            for (int i = 0; i < description.getMimeTypeCount(); i++) {
-                String mime = description.getMimeType(i);
-                if (mime != null && mime.startsWith("image/")) {
-                    return true;
-                }
-            }
-        }
-        return uri != null && "content".equals(uri.getScheme());
-    }
 
     private static String resolveImageMime(
             ContentResolver resolver, ClipDescription description, Uri uri) {
@@ -422,7 +421,7 @@ final class GboardCovalClipboardBridge {
     private static long copyPfdToFileBounded(
             ParcelFileDescriptor pfd, File dest, long maxBytes, long timeoutMs)
             throws IOException {
-        try (InputStream in = new FileInputStream(pfd.getFileDescriptor());
+        try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(pfd);
              OutputStream out = new FileOutputStream(dest)) {
             return copyStreamBounded(in, out, maxBytes, timeoutMs);
         }

@@ -97,6 +97,40 @@ public final class GboardCovalBridgeSecurity {
     }
 
     /**
+     * Outbound verification: confirms the pinned Coval package is currently installed AND its
+     * live single-signer certificate SHA-256 still matches the pinned fingerprint.
+     */
+    public static boolean verifyPinnedHostInstalled(Context context) {
+        if (context == null) {
+            return false;
+        }
+        String pinnedPackage = GboardCovalBridgeSettings.getPinnedPackage(context);
+        String pinnedCert = GboardCovalBridgeSettings.getPinnedCertSha256(context);
+        if (pinnedPackage == null || pinnedCert == null || pinnedCert.length() != 64) {
+            return false;
+        }
+        String liveCert = getSingleSignerCertSha256(context, pinnedPackage);
+        return liveCert != null && constantTimeEquals(liveCert, pinnedCert);
+    }
+
+    /**
+     * Returns true when a paired Coval package is installed with a different signer than pinned
+     * (indicating uninstall + re-sign/replacement).
+     */
+    public static boolean isPinnedHostCertMismatched(Context context) {
+        if (context == null) {
+            return false;
+        }
+        String pinnedPackage = GboardCovalBridgeSettings.getPinnedPackage(context);
+        String pinnedCert = GboardCovalBridgeSettings.getPinnedCertSha256(context);
+        if (pinnedPackage == null || pinnedCert == null || pinnedCert.length() != 64) {
+            return false;
+        }
+        String liveCert = getSingleSignerCertSha256(context, pinnedPackage);
+        return liveCert != null && !constantTimeEquals(liveCert, pinnedCert);
+    }
+
+    /**
      * Gatekeeper verification: confirms {@code callingUid} resolves to the pinned Coval package
      * AND its live single-signer certificate SHA-256 matches the pinned fingerprint.
      */

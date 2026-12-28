@@ -29,15 +29,15 @@ class GboardCovalBridgePatchContractTest {
         applyGboardCovalBridgeManifest(document)
 
         val root = document.documentElement
-        assertTrue(root.childElements("uses-permission").isEmpty())
+        assertTrue(root.childElements("uses-permission").none())
         val application = root.childElements("application").single()
-        assertTrue(application.childElements("service").isEmpty())
-        assertTrue(application.childElements("receiver").isEmpty())
-        assertTrue(application.childElements("provider").isEmpty())
-        assertTrue(application.childElements("activity").isEmpty())
+        assertTrue(application.childElements("service").none())
+        assertTrue(application.childElements("receiver").none())
+        assertTrue(application.childElements("provider").none())
+        assertTrue(application.childElements("activity").none())
 
         val queries = root.childElements("queries").single()
-        val packages = queries.childElements("package")
+        val packages = queries.childElements("package").toList()
         assertEquals(1, packages.size)
         assertEquals(COVAL_PACKAGE_NAME, packages.single().getAttribute("android:name"))
     }
