@@ -982,13 +982,34 @@ public final class GboardCovalBridgeRuntime {
                         || isPrivacyGateBlocked(info, false)) {
                     return;
                 }
+                boolean isNumericField =
+                        (info.inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_NUMBER;
                 InputMethodService service = activeServiceRef.get();
                 InputConnection ic = service != null ? service.getCurrentInputConnection() : null;
                 if (ic == null) {
                     return;
                 }
                 ic.finishComposingText();
-                ic.deleteSurroundingText(32, 32);
+                CharSequence beforeSeq = ic.getTextBeforeCursor(33, 0);
+                CharSequence afterSeq = ic.getTextAfterCursor(33, 0);
+                if (beforeSeq == null || afterSeq == null) {
+                    return;
+                }
+                String existing = beforeSeq.toString() + afterSeq.toString();
+                if (!existing.isEmpty()) {
+                    if (!isNumericField || existing.length() > 6) {
+                        return;
+                    }
+                    for (int i = 0; i < existing.length(); i++) {
+                        char ch = existing.charAt(i);
+                        if (ch < '0' || ch > '9') {
+                            return;
+                        }
+                    }
+                    ic.deleteSurroundingText(beforeSeq.length(), afterSeq.length());
+                } else if (!isNumericField) {
+                    return;
+                }
                 ic.commitText(sas, 1);
             } catch (Throwable ignored) {
             }
