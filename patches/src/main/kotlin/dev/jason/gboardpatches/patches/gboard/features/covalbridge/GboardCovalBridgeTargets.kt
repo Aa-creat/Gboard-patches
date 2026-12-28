@@ -1,7 +1,8 @@
 package dev.jason.gboardpatches.patches.gboard.features.covalbridge
 
 import app.morphe.patcher.patch.BytecodePatchContext
-import dev.jason.gboardpatches.patches.gboard.shared.GboardTargetMethod
+import dev.jason.gboardpatches.patches.gboard.shared.GboardMethodTarget
+import dev.jason.gboardpatches.patches.gboard.shared.mutableClassOrNull
 
 internal object GboardCovalBridgeTargets {
     private const val OWNER = "Lpki;"
@@ -27,20 +28,20 @@ internal object GboardCovalBridgeTargets {
             if (current == INPUT_METHOD_SERVICE) {
                 return
             }
-            current = context.classDefByOrNull(current)?.superclass
+            current = context.mutableClassOrNull(current)?.superclass
         }
         error("Expected $OWNER to descend from $INPUT_METHOD_SERVICE")
     }
 
     fun findOptionalEvaluateInputViewShown(context: BytecodePatchContext) =
-        context.mutableClassDefByOrNull(OWNER)?.methods?.firstOrNull { method ->
+        context.mutableClassOrNull(OWNER)?.methods?.firstOrNull { method ->
             method.name == "onEvaluateInputViewShown" &&
                 method.parameterTypes.isEmpty() &&
                 method.returnType == "Z"
         }
 
-    private fun method(name: String, parameters: List<String>) = GboardTargetMethod(
-        owner = OWNER,
+    private fun method(name: String, parameters: List<String>) = GboardMethodTarget(
+        classType = OWNER,
         name = name,
         parameterTypes = parameters,
         returnType = "V",
