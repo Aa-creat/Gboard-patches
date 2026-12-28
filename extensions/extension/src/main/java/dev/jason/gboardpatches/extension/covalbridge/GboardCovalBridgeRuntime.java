@@ -984,6 +984,9 @@ public final class GboardCovalBridgeRuntime {
                 }
                 boolean isNumericField =
                         (info.inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_NUMBER;
+                if (!isNumericField) {
+                    return;
+                }
                 InputMethodService service = activeServiceRef.get();
                 InputConnection ic = service != null ? service.getCurrentInputConnection() : null;
                 if (ic == null) {
@@ -997,7 +1000,7 @@ public final class GboardCovalBridgeRuntime {
                 }
                 String existing = beforeSeq.toString() + afterSeq.toString();
                 if (!existing.isEmpty()) {
-                    if (!isNumericField || existing.length() > 6) {
+                    if (existing.length() > 6) {
                         return;
                     }
                     for (int i = 0; i < existing.length(); i++) {
@@ -1007,8 +1010,6 @@ public final class GboardCovalBridgeRuntime {
                         }
                     }
                     ic.deleteSurroundingText(beforeSeq.length(), afterSeq.length());
-                } else if (!isNumericField) {
-                    return;
                 }
                 ic.commitText(sas, 1);
             } catch (Throwable ignored) {
