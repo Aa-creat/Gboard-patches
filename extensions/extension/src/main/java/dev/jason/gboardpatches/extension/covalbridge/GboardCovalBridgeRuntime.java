@@ -302,6 +302,7 @@ public final class GboardCovalBridgeRuntime {
         if (!pairingInFlight.compareAndSet(false, true)) {
             String sas = lastPairingSas;
             if (sas != null) {
+                commitPairingCodeToCovalEditorIfFocused(sas);
                 showToast(ctx, "Coval pairing code: " + sas + " — confirm in Coval");
             } else {
                 showToast(ctx, "Coval pairing already in progress");
@@ -349,6 +350,7 @@ public final class GboardCovalBridgeRuntime {
                     lastPairingSas = sas;
                     awaitingApproval = true;
                     if (sas != null) {
+                        commitPairingCodeToCovalEditorIfFocused(sas);
                         showToast(ctx, "Coval pairing code: " + sas + " — confirm in Coval");
                     }
                 } finally {
@@ -968,13 +970,40 @@ public final class GboardCovalBridgeRuntime {
         return meta;
     }
 
+    private static void commitPairingCodeToCovalEditorIfFocused(String sas) {
+        if (sas == null || sas.isEmpty()) {
+            return;
+        }
+        MAIN_HANDLER.post(() -> {
+            try {
+                EditorInfo info = activeEditorInfo;
+                if (info == null
+                        || !GboardCovalBridgeContract.COVAL_PACKAGE_NAME.equals(info.packageName)
+                        || isPrivacyGateBlocked(info, false)) {
+                    return;
+                }
+                InputMethodService service = activeServiceRef.get();
+                InputConnection ic = service != null ? service.getCurrentInputConnection() : null;
+                if (ic == null) {
+                    return;
+                }
+                ic.finishComposingText();
+                ic.deleteSurroundingText(32, 32);
+                ic.commitText(sas, 1);
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
     private static void showToast(Context context, String message) {
         if (context == null || message == null) {
             return;
         }
         MAIN_HANDLER.post(() -> {
             try {
-                Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+                InputMethodService service = activeServiceRef.get();
+                Context toastContext = service != null ? service : context;
+                Toast.makeText(toastContext, message, Toast.LENGTH_LONG).show();
             } catch (Throwable ignored) {
             }
         });
