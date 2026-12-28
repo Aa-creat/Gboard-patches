@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -60,6 +61,7 @@ final class GboardCovalClipboardBridge {
     private volatile String lastRemoteHash;
     private volatile long lastRemoteHashMonoMs;
     private volatile String cachedFileProviderAuthority;
+    private volatile String cachedFileProviderClassName;
 
     GboardCovalClipboardBridge(Context appContext, OutgoingHandler outgoingHandler) {
         this.appContext = appContext;
@@ -295,21 +297,66 @@ final class GboardCovalClipboardBridge {
         if (authority == null) {
             return null;
         }
+        String providerClassName = cachedFileProviderClassName;
+        if (providerClassName != null) {
+            Uri uri = invokeGetUriForFileHierarchy(providerClassName, authority, file);
+            if (uri != null) {
+                return uri;
+            }
+        }
         String[] providerClasses = new String[]{
                 "androidx.core.content.FileProvider",
                 "android.support.v4.content.FileProvider"
         };
         for (String className : providerClasses) {
-            try {
-                Class<?> fpClass = Class.forName(className, false, appContext.getClassLoader());
-                Method getUri = fpClass.getMethod(
-                        "getUriForFile", Context.class, String.class, File.class);
-                Object result = getUri.invoke(null, appContext, authority, file);
-                if (result instanceof Uri uri) {
-                    return uri;
+            Uri uri = invokeGetUriForFileHierarchy(className, authority, file);
+            if (uri != null) {
+                return uri;
+            }
+        }
+        return null;
+    }
+
+    private Uri invokeGetUriForFileHierarchy(String className, String authority, File file) {
+        try {
+            Class<?> current = Class.forName(className, false, appContext.getClassLoader());
+            while (current != null && current != Object.class) {
+                Method target = findGetUriForFileMethod(current);
+                if (target != null) {
+                    target.setAccessible(true);
+                    Object result = target.invoke(null, appContext, authority, file);
+                    if (result instanceof Uri uri) {
+                        return uri;
+                    }
                 }
-            } catch (Throwable ignored) {
-                // Try next provider class.
+                current = current.getSuperclass();
+            }
+        } catch (Throwable ignored) {
+            // Try next candidate class.
+        }
+        return null;
+    }
+
+    private static Method findGetUriForFileMethod(Class<?> clazz) {
+        try {
+            Method exact = clazz.getDeclaredMethod(
+                    "getUriForFile", Context.class, String.class, File.class);
+            if (Modifier.isStatic(exact.getModifiers()) && exact.getReturnType() == Uri.class) {
+                return exact;
+            }
+        } catch (NoSuchMethodException ignored) {
+            // Fall through to signature scan for R8-obfuscated method names.
+        }
+        for (Method method : clazz.getDeclaredMethods()) {
+            if (!Modifier.isStatic(method.getModifiers()) || method.getReturnType() != Uri.class) {
+                continue;
+            }
+            Class<?>[] params = method.getParameterTypes();
+            if (params.length == 3
+                    && params[0] == Context.class
+                    && params[1] == String.class
+                    && params[2] == File.class) {
+                return method;
             }
         }
         return null;
@@ -332,25 +379,36 @@ final class GboardCovalClipboardBridge {
             if (providers == null) {
                 return null;
             }
-            String fallback = null;
+            String exactAuthority = appContext.getPackageName() + ".fileprovider";
+            ProviderInfo preferred = null;
+            ProviderInfo fallback = null;
             for (ProviderInfo provider : providers) {
                 if (provider == null || provider.authority == null) {
                     continue;
                 }
+                if (exactAuthority.equals(provider.authority)) {
+                    preferred = provider;
+                    break;
+                }
                 if (provider.name != null && provider.name.contains("FileProvider")) {
-                    if (provider.authority.contains("fileprovider")) {
-                        cachedFileProviderAuthority = provider.authority;
-                        return provider.authority;
+                    String lowerAuth = provider.authority.toLowerCase(Locale.US);
+                    if (lowerAuth.contains("swissarmyknife") || lowerAuth.contains("inputaction")) {
+                        continue;
                     }
-                    if (fallback == null) {
-                        fallback = provider.authority;
+                    if (lowerAuth.endsWith(".fileprovider")) {
+                        preferred = provider;
+                    } else if (fallback == null) {
+                        fallback = provider;
                     }
                 }
             }
-            if (fallback != null) {
-                cachedFileProviderAuthority = fallback;
+            ProviderInfo chosen = preferred != null ? preferred : fallback;
+            if (chosen != null) {
+                cachedFileProviderClassName = chosen.name;
+                cachedFileProviderAuthority = chosen.authority;
+                return chosen.authority;
             }
-            return fallback;
+            return null;
         } catch (Throwable ignored) {
             return null;
         }
