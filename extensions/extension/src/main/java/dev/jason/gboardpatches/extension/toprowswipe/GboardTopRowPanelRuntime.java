@@ -55,7 +55,7 @@ public final class GboardTopRowPanelRuntime {
                                         : (GboardTopRowSwipeSettings.DEFAULT_GROUP_ID.equals(group.id)
                                                 ? defaultGroupLabel : group.id);
                                 groupEntries.add(new GboardTopRowFloatingPanelRuntime.GroupEntry(
-                                        group.id, label));
+                                        group.id, label, group.columns));
                             }
                         }
                         List<GboardTopRowFloatingPanelRuntime.SlotEntry> entries = new ArrayList<>();
