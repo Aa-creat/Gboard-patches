@@ -589,20 +589,13 @@ public final class GboardTopRowSwipeStrings {
                 R.string.gboard_patches_top_row_js_guide_docs_title);
         javaScriptGuideDocsSummary = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_docs_summary);
-        javaScriptGuideExamplesDialogTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_dialog_title);
-        javaScriptGuideExamplesCopyButton = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_copy_button);
-        javaScriptGuideExamplesApplyButton = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_apply_button);
-        javaScriptGuideExamplesApplyDialogTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_apply_dialog_title);
-        javaScriptGuideExamplesApplyConfirmTitle = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_apply_confirm_title);
-        javaScriptGuideExamplesApplyConfirmMessageFormat = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_apply_confirm_message);
-        javaScriptGuideExamplesAppliedFormat = GboardSettingsText.get(context,
-                R.string.gboard_patches_top_row_js_guide_examples_applied_format);
+        javaScriptGuideExamplesDialogTitle = "";
+        javaScriptGuideExamplesCopyButton = "";
+        javaScriptGuideExamplesApplyButton = "";
+        javaScriptGuideExamplesApplyDialogTitle = "";
+        javaScriptGuideExamplesApplyConfirmTitle = "";
+        javaScriptGuideExamplesApplyConfirmMessageFormat = "%s";
+        javaScriptGuideExamplesAppliedFormat = "%s";
         javaScriptGuideExamplesExpandButton = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_examples_expand_button);
         javaScriptGuideExamplesCollapseButton = GboardSettingsText.get(context,

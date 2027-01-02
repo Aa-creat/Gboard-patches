@@ -77,7 +77,8 @@ public final class GboardAiWritingToolsRuntime {
                 return originalResult;
             }
             GboardAiWritingToolsSettings.Snapshot settings =
-                    GboardAiWritingToolsSettings.snapshot(context);
+                    GboardAiWritingToolsSettings.snapshotForFlag(context, flagName);
+            if (settings == null) return originalResult;
             String effectiveBackend = resolveEffectiveBackendType(context, settings);
             GboardAiWritingToolsSettings.Snapshot effectiveSettings =
                     effectiveBackend.equals(settings.backendType)
@@ -147,8 +148,8 @@ public final class GboardAiWritingToolsRuntime {
             return originalResult;
         }
 
-        if (GboardAiWritingToolsServerModels.isModelFlag(flagName)) {
-            return GboardAiWritingToolsServerModels.serverModelValue(
+        if (GboardAiWritingToolsServerConfig.isServerFlag(flagName)) {
+            return GboardAiWritingToolsServerConfig.serverValue(
                     flagName, originalResult, settings.backendType);
         }
         BackendDecision backend = backendDecision(settings.backendType);
@@ -190,7 +191,7 @@ public final class GboardAiWritingToolsRuntime {
 
     private static boolean isOverrideCandidate(String flagName, Object result) {
         if (result instanceof String) {
-            return GboardAiWritingToolsServerModels.isModelFlag(flagName)
+            return GboardAiWritingToolsServerConfig.isServerFlag(flagName)
                     || FLAG_MODELESS_SMART_EDIT_REGEX_VERSION.equals(flagName)
                     || FLAG_WRITING_HELPER_SUPPORTED_LANGUAGE_TAGS.equals(flagName)
                     || FLAG_LLM_PC_SUPPORTED_LANGUAGE_TAGS.equals(flagName);
