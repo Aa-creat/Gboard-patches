@@ -16,30 +16,12 @@
   * Support importing and exporting custom groups and layout settings as JSON files.
   * Integrate custom groups, favorites, recent history, and pin preferences with **Export/Import Patches settings**.
   * Add a dedicated settings page under **Patches → Keys, Layout & Symbols → Custom Symbols**, accessible directly from the panel.
-* **Gboard:** expand **Snippets & Scripts** with per-group layouts, multiple global scripts, interactive JavaScript actions, and improved debugging. ([#326](https://github.com/jasonwu1994/Gboard-patches/issues/326))
-  * Set each group to display 1 to 10 items per row or keep the global setting.
-  * Manage multiple scripts on the new **Global JavaScript** page. Search, filter, duplicate, reorder, and enable or disable scripts individually. Enabled scripts load in order, and changes take effect on the next run without restarting Gboard.
-  * Lock or unlock code in the global script editor just like in the action editor. Test a draft with other enabled scripts before saving it.
-  * Automatically migrate existing global code to an enabled **Default** script. Both Snippets & Scripts and Patches backups preserve script names, code, order, and enabled states.
-  * Enable **Show JavaScript errors** to display errors on the keyboard for up to 6 seconds. **JavaScript error history** keeps up to 100 errors from keyboard actions and editor tests over the last 24 hours. View source locations, jump to the affected global script, or copy one or all entries.
-  * Upgrade **QuickJS-NG** from v0.18.0 to v0.19.0 and introduce **Host API v2** with 18 new methods.
-  * Use `await requestChoice(items)` and `await requestConfirmation(message)` to ask for a choice or confirmation while a script is running. Each prompt can wait up to 60 seconds without using the script’s execution time.
-  * Display results directly on the keyboard for copying or insertion with `showResult()`, compare edits before applying them with `previewChanges()`, or let users pick a final result with `showResultPicker()`.
-  * Read and adjust the selection with `getSelection()` and `setSelection()`, highlight a placeholder with `insertTextAndSelect()`, and use `replaceInputIfUnchanged()` to avoid overwriting text edited while waiting for a response.
-  * Inspect the input source, runtime capabilities, and remaining execution time with `getInputInfo()`, `getRuntimeInfo()`, and `getRemainingTimeMs()`.
-  * Add `console.log()`, `console.info()`, `console.warn()`, `console.error()`, `console.time()`, and `console.timeEnd()`. Test reports now show output, simulated edits, elapsed time, and separately copyable Console logs and HTTP request details.
-  * Set per-request limits in `httpFetch()` and `httpRequest()` with `timeoutMs`, `connectTimeoutMs`, `readTimeoutMs`, and `responseBodyLimitBytes`. Scripts can catch a request timeout and try a fallback service within the remaining execution time.
-  * Pass query parameters and JSON payloads with `params` and `json`. Use structured HTTP error codes, `durationMs`, and `retryAfterMs` to handle failures and rate limits.
-  * Expand **Script templates** from 14 to 26, including smart replies, text formatting, and HTTP fallback requests. Try a template with sample input or add it as a new action in a group of your choice.
-  * Organize the 50 entries in the **Host API reference** into 10 categories. Both pages support search, show category counts, and link each API to related templates and back.
 
 ### 🐛 Bug Fixes
 
-* **Gboard:** fix a gap below **Custom Symbols**, **Snippets & Scripts**, and JavaScript panels that could expose the bottom row of keys on devices such as the Galaxy S25 Ultra.
+* **Gboard:** fix a gap below **Custom Symbols** and **Snippets** panels that could expose the bottom row of keys on devices such as the Galaxy S25 Ultra.
   * Docked panels now follow the visible keyboard bounds as the keyboard or navigation bar changes size. System navigation controls remain accessible.
   * Prevent hidden or detached keyboards from causing panels to cover the entire input area or intercept taps.
-* **Gboard:** prevent delayed script results from replacing newer panels or overwriting newer changes to script storage after a choice or confirmation.
-* **Gboard:** fix incorrectly appended query parameters when a URL ends in a literal `?`. `PATCH` requests now read the final response even if the server sends an interim response first.
 * **Gboard:** fix compatibility issues with Gboard's **Floating Keyboard** mode. ([#327](https://github.com/jasonwu1994/Gboard-patches/issues/327))
   * **Snippets & Scripts** and **Custom Symbols** panels now open directly within the floating keyboard instead of appearing at the top of the screen.
   * Both panels automatically follow the keyboard when moved or resized, while keeping the bottom drag handle accessible.

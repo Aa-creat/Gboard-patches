@@ -75,14 +75,7 @@ public final class GboardTopRowFloatingPanelRuntime {
         public final String id;
         public final String label;
 
-        public final int columns;
-
         public GroupEntry(String id, String label) {
-            this(id, label, 0);
-        }
-
-        public GroupEntry(String id, String label, int columns) {
-            this.columns = columns;
             this.id = id != null && !id.trim().isEmpty() ? id.trim() : DEFAULT_GROUP_ID;
             this.label = label != null ? label.trim() : "";
         }
@@ -127,15 +120,6 @@ public final class GboardTopRowFloatingPanelRuntime {
                     ? Collections.emptyList()
                     : Collections.unmodifiableList(new ArrayList<>(slots));
             this.emptyGroupMessage = emptyGroupMessage != null ? emptyGroupMessage : "";
-        }
-
-        public int columnsForGroup(String id) {
-            for (GroupEntry group : groups) {
-                if (group.id.equals(id) && group.columns >= 1 && group.columns <= 10) {
-                    return group.columns;
-                }
-            }
-            return columnsPerRow;
         }
     }
 
@@ -855,7 +839,7 @@ public final class GboardTopRowFloatingPanelRuntime {
             LinearLayout grid = new LinearLayout(context);
             grid.setOrientation(LinearLayout.VERTICAL);
             int count = visibleSlots.size();
-            int columns = state.columnsForGroup(selectedGroupId);
+            int columns = state.columnsPerRow;
             int gap = dp(context, columns >= 7 ? 4 : 6);
 
             for (int rowStart = 0; rowStart < count; rowStart += columns) {
