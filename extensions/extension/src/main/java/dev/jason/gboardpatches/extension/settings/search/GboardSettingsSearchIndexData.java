@@ -147,8 +147,6 @@ final class GboardSettingsSearchIndexData {
             {9, R.string.gboard_patches_top_row_panel_columns_title, R.string.gboard_patches_top_row_panel_columns_summary, 0},
             {9, R.string.gboard_patches_top_row_runtime_limits_title, R.string.gboard_patches_top_row_runtime_limits_summary, 0},
             {9, R.string.gboard_patches_top_row_js_storage_title, R.string.gboard_patches_top_row_js_storage_summary_format, 0},
-            {9, R.string.gboard_patches_top_row_debug_errors_title, R.string.gboard_patches_top_row_debug_errors_summary, 0},
-            {9, R.string.gboard_patches_top_row_errors_title, R.string.gboard_patches_top_row_errors_summary, 0},
             {9, R.string.gboard_patches_top_row_export_title, R.string.gboard_patches_top_row_export_summary, 0},
             {9, R.string.gboard_patches_top_row_import_title, R.string.gboard_patches_top_row_import_summary, 0},
             {9, R.string.gboard_patches_top_row_js_guide_execution_title, R.string.gboard_patches_top_row_js_guide_execution_summary, 0},

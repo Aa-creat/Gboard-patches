@@ -589,13 +589,13 @@ public final class GboardTopRowSwipeStrings {
                 R.string.gboard_patches_top_row_js_guide_docs_title);
         javaScriptGuideDocsSummary = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_docs_summary);
-        javaScriptGuideExamplesDialogTitle = "";
+        javaScriptGuideExamplesDialogTitle = javaScriptGuideExamplesTitle;
         javaScriptGuideExamplesCopyButton = "";
         javaScriptGuideExamplesApplyButton = "";
         javaScriptGuideExamplesApplyDialogTitle = "";
         javaScriptGuideExamplesApplyConfirmTitle = "";
-        javaScriptGuideExamplesApplyConfirmMessageFormat = "%s";
-        javaScriptGuideExamplesAppliedFormat = "%s";
+        javaScriptGuideExamplesApplyConfirmMessageFormat = "%1$s (%2$s)";
+        javaScriptGuideExamplesAppliedFormat = "%1$s (%2$s)";
         javaScriptGuideExamplesExpandButton = GboardSettingsText.get(context,
                 R.string.gboard_patches_top_row_js_guide_examples_expand_button);
         javaScriptGuideExamplesCollapseButton = GboardSettingsText.get(context,
